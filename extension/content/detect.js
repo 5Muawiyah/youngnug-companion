@@ -14,7 +14,7 @@
       // Greenhouse-SPECIFIC markers only. #application-form was too generic —
       // Lever's form carries the same id (confirmed on a live Lever posting), and random employer
       // sites use it too, so it would misdetect a non-Greenhouse page as
-      // Greenhouse (caught by the fill test lane). Key on the Greenhouse embed
+      // Greenhouse (caught by the fill tests). Key on the Greenhouse embed
       // container / a greenhouse action instead. This fingerprint is only a
       // tiebreak when the URL signature did not already match greenhouse.io.
       fingerprint: (doc) => !!doc.querySelector(
@@ -25,7 +25,7 @@
       id: "lever",
       name: "Lever",
       urls: [/^https:\/\/jobs\.lever\.co\//i],
-      // Lever-SPECIFIC markers only — the same lesson the Greenhouse comment
+      // Lever-SPECIFIC markers only — the same point the Greenhouse comment
       // above records, learned again live. A bare `.application-form` is not a
       // Lever marker: Personio's apply page carries one too, so every Personio
       // fill was detected as Lever and the overlay told the student "Filling a
@@ -121,7 +121,7 @@
       // Custom Workable career domains (hasCustomDomain tenants) are OUT OF
       // SCOPE for now — same stance as Teamtailor/Recruitee. Fingerprint keys
       // on Workable's own data-ui conventions + the platform meta tag, not on
-      // generic form markers (the Greenhouse #application-form lesson).
+      // generic form markers (the Greenhouse #application-form case).
       id: "workable",
       name: "Workable",
       urls: [/^https:\/\/apply\.workable\.com\//i],

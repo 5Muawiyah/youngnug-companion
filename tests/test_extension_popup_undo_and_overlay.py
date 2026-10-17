@@ -125,7 +125,10 @@ def test_manifest_permissions_are_the_shipped_set():
     added later, deliberately (see
     scripts/build_extension.py's FORBIDDEN_PERMISSIONS comment for the
     reasoning and the isolation guard elsewhere in this suite) — updated
-    here rather than left to quietly rot into a false pin."""
+    here rather than left to quietly rot into a false pin. "alarms" and
+    "offscreen" came with 0.21.0: the daily read of a site's applications
+    page runs from one alarm per site and parses the fetched page in an
+    offscreen document (tests/test_ext_read_ui.py and test_ext_reads.py)."""
     import json
 
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -135,6 +138,8 @@ def test_manifest_permissions_are_the_shipped_set():
         "scripting",
         "tabGroups",
         "userScripts",
+        "alarms",
+        "offscreen",
     ]
     assert "notifications" not in manifest["permissions"]
     assert "notifications" not in manifest.get("optional_permissions", [])

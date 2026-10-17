@@ -79,11 +79,15 @@ function ynIsPassiveCaptchaFrame(el) {
   return ynIsUnrenderedFrame(el);
 }
 
-function ynBlockedReason() {
+function ynBlockedReason(doc) {
+  // `doc` is the document to look at; with none given it is the page this
+  // script runs in. A read of a page fetched in the background hands in the
+  // parsed copy, which is not the page the script lives in.
+  const document_ = doc || document;
   for (const [name, selector] of YN_BLOCK_SENTINELS) {
     let el = null;
     if (/widget|frame/.test(name)) {
-      for (const f of document.querySelectorAll(selector)) {
+      for (const f of document_.querySelectorAll(selector)) {
         if (!ynIsPassiveCaptchaFrame(f)) {
           el = f;
           break;
@@ -94,7 +98,7 @@ function ynBlockedReason() {
       // page that loads their script, challenge or not: reCAPTCHA's hidden
       // token textarea, the loader <script>, Recruitee's empty token holders
       // (div#input-captchaToken-...). None of those asks the student anything.
-      for (const c of document.querySelectorAll(selector)) {
+      for (const c of document_.querySelectorAll(selector)) {
         const id = String(c.id || "");
         const tag = String(c.tagName || "").toUpperCase();
         if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "NOSCRIPT" || tag === "TEMPLATE") continue;
@@ -104,7 +108,7 @@ function ynBlockedReason() {
         break;
       }
     } else {
-      el = document.querySelector(selector);
+      el = document_.querySelector(selector);
     }
     if (el) {
       const id = el.id ? ` (#${String(el.id).slice(0, 40)})` : "";
@@ -114,18 +118,18 @@ function ynBlockedReason() {
   // a title MENTIONING sign-in is not a login wall (LinkedIn suffixes titles
   // with "| Sign in" variants, which would otherwise false-positive): only a
   // title that STARTS as the sign-in page, or a live password form, blocks
-  const title = document.title || "";
+  const title = document_.title || "";
   if (/verif|security check|just a moment|are you a robot/i.test(title))
     return `an interstitial page title ("${title.slice(0, 60)}")`;
   if (/^\s*(sign in|log in|login)\b/i.test(title))
     return `a sign-in page title ("${title.slice(0, 60)}")`;
-  if (document.querySelector("form[action*='login'] input[type='password']"))
+  if (document_.querySelector("form[action*='login'] input[type='password']"))
     return "a live password form on a login action";
   return "";
 }
 
-function ynBlocked() {
-  return ynBlockedReason() !== "";
+function ynBlocked(doc) {
+  return ynBlockedReason(doc) !== "";
 }
 
 // Interstitial / login-wall half of ynBlocked — real challenge pages only.
@@ -244,6 +248,13 @@ function ynPageHasCaptchaField(doc) {
   return false;
 }
 
+import {
+  YN_ASSESSMENT_SENTINELS,
+  ynAssessmentState,
+  ynAssessmentStopReason,
+  ynAssessmentChecklistAllowed,
+} from "./assessment_stop.js";
+
 // Migrated by the Companion's modular build (see extension/src/index.js): every one of this file's original top-level names is
 // restored onto globalThis exactly as the single-file version exposed it, so any other injected file can still call it as a
 // bare global, unchanged.
@@ -259,3 +270,7 @@ globalThis.YN_CAPTCHA_TEXT_RE = YN_CAPTCHA_TEXT_RE;
 globalThis.ynIsCaptchaLabelText = ynIsCaptchaLabelText;
 globalThis.ynChallengeFieldSignalText = ynChallengeFieldSignalText;
 globalThis.ynPageHasCaptchaField = ynPageHasCaptchaField;
+globalThis.YN_ASSESSMENT_SENTINELS = YN_ASSESSMENT_SENTINELS;
+globalThis.ynAssessmentState = ynAssessmentState;
+globalThis.ynAssessmentStopReason = ynAssessmentStopReason;
+globalThis.ynAssessmentChecklistAllowed = ynAssessmentChecklistAllowed;

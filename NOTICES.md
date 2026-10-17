@@ -40,7 +40,7 @@ Lifted into: `extension/src/common/label_quality/index.js` and
 and, as an idea only, `extension/src/engine/settle_observer/classify.js` (the settle-classification
 approach in `dom-fill.ts`).
 
-Changes made (Apache-2.0 §4(b)): every port is from TypeScript to plain JavaScript. The repeater
+Changes made (Apache-2.0 section 4(b)): every port is from TypeScript to plain JavaScript. The repeater
 port drops the row-to-profile-entry mapping (`classifyField`/`matchHistoryField`), which lives in
 this project's own heuristics; re-checks the never-submit guard on the Add control on every click
 iteration, not only at discovery; adds a hard `maxAttempts` ceiling (default 50) independent of the
@@ -179,3 +179,17 @@ in `node_modules/` or `site-packages/`.
 | playwright | the headless-Chromium fixtures in `tests/ext_harness.py` | Apache-2.0 |
 
 The extension itself has no runtime dependency.
+
+## Fonts for the README images
+
+Two typefaces are copied into `scripts/readme_art/fonts/` so that `scripts/render_readme_images.py` draws the README
+images the same way on any machine. They are not part of the extension and ship in no build.
+
+| Font | Files | Licence |
+|---|---|---|
+| Bricolage Grotesque (variable, weights 500 to 700, Latin) | `bricolage-grotesque-500-700-latin.woff2` | SIL Open Font License 1.1, copyright The Bricolage Grotesque Project Authors |
+| Inter (variable, weights 400 to 700, Latin) | `inter-400-latin.woff2` | SIL Open Font License 1.1, copyright The Inter Project Authors |
+
+The licence text, `scripts/readme_art/fonts/OFL.txt`, is the one distributed with Bricolage Grotesque; Inter is
+licensed under the same SIL Open Font License, Version 1.1, with its own copyright line. The Pillow imaging library
+used by `scripts/record_demos.py` is installed by a package manager and is never copied here (MIT-CMU).

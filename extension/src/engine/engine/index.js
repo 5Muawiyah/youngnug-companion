@@ -68,6 +68,8 @@ import {
   YN_PAYMENT_AC_RE,
   YN_PAYMENT_SIGNAL_RE,
   ynIsPaymentField,
+  YN_GOV_ID_SIGNAL_RE,
+  ynIsNeverCaptureField,
   YN_GUARD_SENSITIVE_RE,
   YN_GUARD_TRUTH_RE,
   YN_GUARD_POLICY_RE,
@@ -86,7 +88,7 @@ import {
 import { ynExecuteIntents } from "./execute_intents.js";
 import { ynListUnclaimedFields, ynCoverage } from "./unclaimed_and_coverage.js";
 
-// Adapters (other lane) self-register: YN_ADAPTERS.push({ id, match, plan, ... }).
+// Adapters self-register: YN_ADAPTERS.push({ id, match, plan, ... }).
 // The single-file version wrote a bare `var YN_ADAPTERS = YN_ADAPTERS || [];`
 // — an implicit global, legal only in a classic, non-strict script. ES
 // module source is always strict, so the same bare assignment throws here;
@@ -135,6 +137,8 @@ globalThis.ynSubmitGuard = ynSubmitGuard;
 globalThis.YN_PAYMENT_AC_RE = YN_PAYMENT_AC_RE;
 globalThis.YN_PAYMENT_SIGNAL_RE = YN_PAYMENT_SIGNAL_RE;
 globalThis.ynIsPaymentField = ynIsPaymentField;
+globalThis.YN_GOV_ID_SIGNAL_RE = YN_GOV_ID_SIGNAL_RE;
+globalThis.ynIsNeverCaptureField = ynIsNeverCaptureField;
 globalThis.YN_GUARD_SENSITIVE_RE = YN_GUARD_SENSITIVE_RE;
 globalThis.YN_GUARD_TRUTH_RE = YN_GUARD_TRUTH_RE;
 globalThis.YN_GUARD_POLICY_RE = YN_GUARD_POLICY_RE;

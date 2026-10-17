@@ -8,6 +8,11 @@
     "common/own_rules.js",
     "common/placeholder.js",
     "common/overlay_box.js",
+    // autosave.js's own on/off gate reads tracking.autosave through this
+    // file's ynTrackingRead, so it loads before the filler (test_assist_pins
+    // reads this bundle's text for the filler's path, so the path is not
+    // written here).
+    "common/tracking_settings.js",
     "content/dom_fill_kit.js",
     "content/aria_driver.js",
     "content/skills_fill.js",
@@ -406,6 +411,39 @@
     status.textContent = saved?.ok ? saved.enriched ? "Saved this advert. Your saved copy now carries the full advert." : saved.duplicate ? "This advert is already in your list." : "Saved this advert. Review it in YoungNug." : `Capture failed: ${saved?.error || "no response"}`;
   });
 
+  // extension/src/ui/popup/coach_click.js
+  function ynCoachStatusLine(outcome) {
+    if (!outcome) return "Coach opened in the corner of the page.";
+    if (outcome.outcome === "stopped") {
+      return `Coach stopped: ${outcome.reason || "a live assessment"}.`;
+    }
+    if (outcome.outcome === "checklist") {
+      return "Before-you-begin checklist opened in the corner of the page.";
+    }
+    if (outcome.outcome === "family") {
+      return "Coach opened: it recognised this question's family.";
+    }
+    return "Coach opened: it did not recognise this question's format.";
+  }
+  el("coach").addEventListener("click", async () => {
+    const status = el("status");
+    const tab = await activeTab();
+    status.textContent = "Reading this page…";
+    let result;
+    try {
+      await ynInjectOnce(tab.id, YN_COACH_FILES, "ynAssessmentCoach");
+      [result] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => ynAssessmentCoach()
+      });
+    } catch (e) {
+      console.warn("[YoungNug] coach injection refused:", e);
+      status.textContent = "Coach failed: Chrome blocks extensions on its own pages, the Web Store and PDF files. Open the page you are on and try again.";
+      return;
+    }
+    status.textContent = ynCoachStatusLine(result && result.result);
+  });
+
   // extension/src/ui/popup/match_and_confirm.js
   function ynRenderConfirmStrip(jobId) {
     const box = el("confirm-applied");
@@ -675,14 +713,22 @@
     }
     status.textContent = "Reading your answers on this page…";
     let read;
+    let pairedJobId = null;
     try {
       await ynInjectOnce(tab.id, YN_FILL_SCRIPTS, "ynFillApplication", true);
       const reads = await chrome.scripting.executeScript({
         target: { tabId: tab.id, allFrames: true },
-        func: () => ynCollectUserAnswers()
+        func: () => {
+          if (typeof ynAutosaveArm === "function") ynAutosaveArm();
+          return {
+            items: typeof ynCollectUserAnswers === "function" ? ynCollectUserAnswers() : [],
+            jobId: typeof globalThis.__ynAutosavePairedJobId === "number" ? globalThis.__ynAutosavePairedJobId : null
+          };
+        }
       });
-      read = (reads || []).map((r2) => r2 && r2.result).filter((r2) => Array.isArray(r2) && r2.length).sort((a, b) => b.length - a.length)[0];
-      read = { result: read || [] };
+      const picked = (reads || []).map((r2) => r2 && r2.result).filter((r2) => r2 && Array.isArray(r2.items) && r2.items.length).sort((a, b) => b.items.length - a.items.length)[0];
+      read = { result: picked && picked.items || [] };
+      pairedJobId = picked && typeof picked.jobId === "number" ? picked.jobId : null;
     } catch (e) {
       console.warn("[YoungNug] answers read refused:", e);
       status.textContent = "Chrome will not let extensions read this page. Its own pages, the Web Store and PDFs are off limits.";
@@ -700,7 +746,34 @@
       "Save these answers to your YoungNug profile so future forms can reuse them?\n\n" + lines + "\n\nOnly the items above are updated. Nothing else changes."
     );
     if (!consentOk) return;
-    const r = await chrome.runtime.sendMessage({ type: "SAVE_ANSWERS", items });
+    if (!pairedJobId) {
+      try {
+        const matched = await chrome.runtime.sendMessage({
+          type: "MATCH_URL",
+          url: tab.url || ""
+        });
+        if (matched && matched.ok && matched.jobId) {
+          pairedJobId = matched.jobId;
+          try {
+            await chrome.scripting.executeScript({
+              target: { tabId: tab.id, allFrames: true },
+              func: (id) => {
+                globalThis.__ynAutosavePairedJobId = id;
+              },
+              args: [pairedJobId]
+            });
+          } catch {
+          }
+        }
+      } catch {
+      }
+    }
+    const r = await chrome.runtime.sendMessage({
+      type: "SAVE_ANSWERS",
+      items,
+      host: ynHostOfTab(tab),
+      jobId: pairedJobId
+    });
     if (r?.ok) {
       const n = r.saved.length;
       const part = (r.failed || []).length ? ` ${r.failed.length} section(s) did not save. Try again.` : "";
@@ -1057,8 +1130,109 @@ Flagged for review; nothing appears until you confirm it.`
     }
   }
 
+  // extension/src/ui/popup/tracking_line.js
+  function ynTrackingPaintLine(tracking) {
+    const btn = document.getElementById("tracking-line");
+    if (!btn) return;
+    btn.setAttribute("aria-checked", tracking.on ? "true" : "false");
+    const text = document.getElementById("tracking-line-text");
+    if (text) text.textContent = ynTrackingSummaryLine(tracking);
+  }
+  async function ynRenderTrackingLine() {
+    if (typeof ynTrackingRead !== "function") return;
+    let tracking;
+    try {
+      tracking = await ynTrackingRead(chrome.storage.local);
+    } catch {
+      return;
+    }
+    ynTrackingPaintLine(tracking);
+  }
+  function setupTrackingLine() {
+    void ynRenderTrackingLine();
+    const btn = document.getElementById("tracking-line");
+    if (btn) {
+      btn.addEventListener("click", async () => {
+        const turningOn = btn.getAttribute("aria-checked") !== "true";
+        let tracking;
+        try {
+          tracking = await ynTrackingRead(chrome.storage.local);
+        } catch {
+          return;
+        }
+        const r = await chrome.runtime.sendMessage({ type: "TRACKING_SET", tracking: { ...tracking, on: turningOn } }).catch((e) => ({ ok: false, error: String(e) }));
+        if (r && r.ok) ynTrackingPaintLine(r.tracking);
+      });
+    }
+    const link = document.getElementById("tracking-settings-link");
+    if (link) {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        chrome.runtime.openOptionsPage();
+      });
+    }
+    if (chrome.storage && chrome.storage.onChanged && chrome.storage.onChanged.addListener) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== "local" || !changes[YN_TRACKING_KEY]) return;
+        ynTrackingPaintLine(ynTrackingSanitize(changes[YN_TRACKING_KEY].newValue));
+      });
+    }
+  }
+  globalThis.ynTrackingPaintLine = ynTrackingPaintLine;
+  globalThis.ynRenderTrackingLine = ynRenderTrackingLine;
+  globalThis.setupTrackingLine = setupTrackingLine;
+
+  // extension/src/ui/popup/read_line.js
+  async function ynReadLinePaint() {
+    const block = document.getElementById("read-block");
+    if (!block || typeof ynTrackingRead !== "function") return;
+    let tracking;
+    try {
+      tracking = await ynTrackingRead(chrome.storage.local);
+    } catch {
+      return;
+    }
+    const line = typeof ynTrackingDailyReadLine === "function" ? ynTrackingDailyReadLine(tracking) : "";
+    const lineEl = document.getElementById("read-line");
+    const text = document.getElementById("read-line-text");
+    if (text) text.textContent = line;
+    if (lineEl) lineEl.hidden = !line;
+    let shown = 0;
+    const box = document.getElementById("read-notices");
+    if (box && typeof ynReadNoticesFetch === "function") {
+      const notices = await ynReadNoticesFetch();
+      const slots = {};
+      box.textContent = "";
+      for (const site of YN_TRACKING_SYNC_SITES) {
+        const slot = document.createElement("div");
+        slot.className = "read-slot";
+        slot.hidden = true;
+        box.appendChild(slot);
+        slots[site] = slot;
+      }
+      shown = ynReadNoticesRender(slots, tracking, notices, { withTitle: true });
+    }
+    block.hidden = !line && !shown;
+  }
+  async function setupReadLine() {
+    await ynReadLinePaint();
+    if (typeof ynReadNoticesMarkSeen === "function") void ynReadNoticesMarkSeen();
+    if (chrome.storage && chrome.storage.onChanged && chrome.storage.onChanged.addListener) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== "local") return;
+        if (changes[YN_TRACKING_KEY] || typeof YN_READ_NOTICE_KEY !== "undefined" && changes[YN_READ_NOTICE_KEY]) {
+          void ynReadLinePaint();
+        }
+      });
+    }
+  }
+  globalThis.ynReadLinePaint = ynReadLinePaint;
+  globalThis.setupReadLine = setupReadLine;
+
   // extension/src/ui/popup/index.js
   void refreshStatus();
+  void setupTrackingLine();
+  void setupReadLine();
   void setupDevSection();
   void setupLinkedInImport();
   void setupGitHubImport();
@@ -1074,6 +1248,7 @@ Flagged for review; nothing appears until you confirm it.`
   globalThis.refreshStatus = refreshStatus;
   globalThis.announceCapture = announceCapture;
   globalThis.ynHostOfTab = ynHostOfTab;
+  globalThis.ynCoachStatusLine = ynCoachStatusLine;
   globalThis.YN_FILL_SCRIPTS = YN_FILL_SCRIPTS;
   globalThis.ynRenderFillReport = ynRenderFillReport;
   globalThis.escapeHtml = escapeHtml;
@@ -1104,4 +1279,6 @@ Flagged for review; nothing appears until you confirm it.`
   globalThis.ynRenderDevRules = ynRenderDevRules;
   globalThis.ynLoadDevRules = ynLoadDevRules;
   globalThis.setupDevSection = setupDevSection;
+  globalThis.setupTrackingLine = setupTrackingLine;
+  globalThis.setupReadLine = setupReadLine;
 })();

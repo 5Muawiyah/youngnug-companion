@@ -52,7 +52,12 @@
 //   common    src/common/     common/api.js, common/challenge_detect.js,
 //                              common/inject_once.js, common/label_quality.js,
 //                              common/liveness_markers.js,
-//                              common/placeholder.js, common/yn_theme.js
+//                              common/placeholder.js, common/yn_theme.js,
+//                              common/tracking_settings.js,
+//                              common/site_wire.js (the page wiring every job
+//                              site's content file shares),
+//                              common/site_read.js (what the daily read makes
+//                              of one applications page once it is a Document)
 //   kit       src/kit/        content/dom_fill_kit.js, content/aria_driver.js,
 //                              content/password_kit.js
 //   engine    src/engine/     content/engine.js, content/detect.js,
@@ -67,7 +72,32 @@
 //                              content/liveness_check.js, content/glassdoor.js,
 //                              content/posting_filler.js,
 //                              content/resolver_ping.js, content/app_bridge.js,
-//                              popup.js, options.js, background.js
+//                              popup.js, options.js, background.js,
+//                              offscreen/parse.js (the page a fetched
+//                              applications page is parsed in)
+//   linkedin  src/linkedin/   content/linkedin_apply_observer.js (the
+//                              runtime-registered Apply-click observer,
+//                              never a static content script)
+//   indeed    src/indeed/     content/indeed_apply_observer.js (same
+//                              shape as linkedin's, runtime-registered)
+//   reed      src/reed/       content/reed_apply_observer.js (same
+//                              shape as linkedin's, runtime-registered)
+//   sites     src/sites/      common/site_registry.js (the registry,
+//                              src/sites/index.js) and
+//                              content/sites/<id>.js (one per job site, built
+//                              from src/sites/<id>/content.js). A site's folder
+//                              holds its reading functions (index.js), its
+//                              page wiring (content.js) and its readers; the
+//                              registry is the only file that lists the sites
+//   inbox     src/inbox/      inbox/common.js, inbox/sender_rule.js,
+//                              inbox/classify.js, inbox/gmail_reader.js,
+//                              inbox/outlook_reader.js, inbox/overlay.js,
+//                              inbox/gmail_entry.js — the Gmail/Outlook
+//                              inbox reader, registered at RUNTIME by
+//                              ui/background/msg_inbox.js
+//                              (chrome.scripting.registerContentScripts),
+//                              never listed in the manifest's own
+//                              content_scripts
 //
 // Module size: no file under src/ may exceed 400 lines (blank lines and
 // comments count). A guard script outside this repo walks this tree and

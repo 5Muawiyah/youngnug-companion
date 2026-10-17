@@ -1,6 +1,6 @@
 // content/aria_driver.js, part 2 of 3 — opening an ARIA popup and answering
 // it. See index.js for the file's full history and what changed from the
-// source it was lifted from.
+// source it was adapted from.
 //
 // ynKitGuards and ynBestOptionMatch are content/dom_fill_kit.js globals,
 // referenced here exactly as the original file referenced them: as bare

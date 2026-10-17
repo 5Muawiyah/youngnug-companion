@@ -1,12 +1,35 @@
 // background.js — the jobs/listings message group: LIST_JOBS (the popup's
 // job matcher, merged with the tracker's own fill-able rows),
 // LIST_LISTINGS (the employer's own submissions), GET_POSTING_PLAN,
-// POSTING_RESULT, CONFIRM_POSTED (the employer posting-tracking answer).
-// See dispatch.js for how handle() tries each message group in turn.
+// POSTING_RESULT, CONFIRM_POSTED (the employer posting-tracking answer),
+// MATCH_URL (does the page a content script is on resolve to one of
+// the student's own tracked jobs, for a save that never went through a
+// fill plan). See dispatch.js for how handle() tries each message group in
+// turn.
 import { ynMergeFillableJobs } from "./fillable_jobs.js";
 
 async function ynHandleJobsMessages(msg, sender) {
   switch (msg.type) {
+    case "MATCH_URL": {
+      // A thin pass-through to the per-user-scoped POST /api/jobs/match-url
+      // (the same route LIVENESS_CHECK already calls) — content scripts
+      // carry no host permission for the API's own origin, so every call
+      // goes through the worker. No match answers jobId: null, never an
+      // error; a bad/empty url is the same "no match" rather than a refusal.
+      const url = typeof msg.url === "string" ? msg.url : "";
+      if (!url) return { ok: true, jobId: null };
+      try {
+        const r = await ynApi("/api/jobs/match-url", {
+          method: "POST",
+          body: JSON.stringify({ url }),
+        });
+        const data = await r.json();
+        const jobId = Number(data && data.job_id);
+        return { ok: true, jobId: Number.isFinite(jobId) && jobId > 0 ? jobId : null };
+      } catch (e) {
+        return { ok: false, error: String(e && e.message ? e.message : e), jobId: null };
+      }
+    }
     case "LIST_JOBS": {
       // The feed page alone is not enough: it is the newest 200 adverts, and
       // an approved job older than those never matched the open tab, so the

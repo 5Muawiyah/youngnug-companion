@@ -111,19 +111,20 @@ questions came up.
 
 ## What was measured
 
-The figures below are read from this repository at the tagged release; the command that produces
-each is beside it.
+The figures below were measured on this repository at v0.21.0, and the command that produces each is
+beside it; a file count is of the files git tracks. `scripts/check_readme.py` holds the adapters, job
+sites and Python tests rows to `scripts/readme_figures.json`, the file the README's strip is drawn from.
 
 | Measure | Value | From |
 |---|---|---|
-| Application systems with a dedicated adapter | 18 (17 candidate-side, 1 employer posting) | `ls extension/src/adapters`: 20 folders, 2 of them shared modules |
-| Job sites with a results-page reader | 13 | the generated table in `extension/MESSAGE_CONTRACT.md` |
-| Hosts "Search all sites" may open, and the per-click tab bound | 11 hosts, 4 tabs | `YN_FANOUT_HOSTS` in `extension/background.js`; `YN_FANOUT_MAX_TABS` in `extension/content/app_bridge.js` |
-| Per-site daily page cap | 40 by default, 200 at most | `ynSettings()` in `extension/common/api.js` |
-| Source under `extension/src/` | 25,827 lines in 142 files, 4,307 of them in the adapters | `find extension/src -name '*.js' \| xargs cat \| wc -l` |
-| Fixture forms and pages, and the Node runners that evaluate the shipped files against them | 102 HTML fixtures, 54 runners | `find tests/ext_fixtures -name '*.html'` and `-name '*.mjs'` |
+| Application systems with a dedicated adapter | 18 (17 candidate-side, 1 employer posting) | `ls -d extension/src/adapters/*/`: 20 folders, 2 of them shared modules (`reopen`, `url_scope`); `indeed_employer` is the employer-side one |
+| Job sites with a results-page reader | 13 | the rows between `BEGIN_SERP_READERS` and `END_SERP_READERS` in `extension/MESSAGE_CONTRACT.md`, which `tests/test_extension_contract_sync.py` holds to `ynSerpJobs()` |
+| Hosts "Search all sites" may open, and the per-click tab bound | 11 hosts, 4 tabs | the 11 entries of `YN_FANOUT_HOSTS` in `extension/background.js`; `YN_FANOUT_MAX_TABS = 4` in `extension/content/app_bridge.js` |
+| Per-site daily page cap | 40 by default, 200 at most | `dailyCap` in `ynSettings()`, `extension/common/api.js` |
+| Source under `extension/src/` | 38,389 lines in 236 `.js` files, 4,307 of them in the adapters' 26 files | `git ls-files -z 'extension/src/*.js' \| xargs -0 cat \| wc -l`, and `git ls-files 'extension/src/*.js' \| wc -l` for the files; the same with `'extension/src/adapters/*.js'` |
+| Fixture forms and pages, and the Node runners that evaluate the shipped files against them | 103 HTML fixtures, 73 runners and 4 modules they share | `git ls-files 'tests/ext_fixtures/*.html' \| wc -l`; `git ls-files 'tests/ext_fixtures/*.mjs'`: 77 files, 73 of them `run_*.mjs` |
 | Fill coverage across the eleven application-form fixtures | 27 of 33 attemptable fields filled (82%); three fixtures have nothing to attempt, because every field is already the student's own value or the step has no field | `python tests/ext_fixtures/coverage_table.py` |
-| Python tests | 238 passed, 0 failed | `python -m pytest -q` |
+| Python tests | 496 passed, 1 skipped, 0 failed | `python -m pytest -q`; the skipped test checks the server's own lists, which live in the private platform |
 
 Coverage is filled fields divided by the fields the extension was allowed to attempt: a guard refusal
 (password, demographic question, payment, terms) and a field the student had already filled are

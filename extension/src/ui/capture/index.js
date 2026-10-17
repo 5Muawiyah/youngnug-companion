@@ -23,7 +23,9 @@
 //
 // Split across this folder (extension/src/ui/capture/) along the file's
 // own seams: text.js (shared text-reading helpers), single_advert_core.js
-// (the ld+json/Indeed/LinkedIn single-advert rungs), serp_uk_boards.js +
+// (the ld+json rung, with ld_facts.js mapping its facts, and the Indeed and
+// LinkedIn single-advert rungs, which live in src/sites/<site>/reader.js and
+// are re-exported from there), serp_uk_boards.js +
 // serp_more_a.js + serp_more_b.js (the thirteen SERP readers, in three
 // files under the 400-line limit, plus the ynSerpJobs dispatcher),
 // single_advert_fallback.js (Gradcracker/Prospects advert pages and the
@@ -69,6 +71,7 @@ import {
   ynAtsPostingJob,
 } from "./single_advert_fallback.js";
 import {
+  YN_FACT_KEYS,
   YN_GREETING,
   ynFirstField,
   YN_SERP_TITLE_RE,
@@ -162,6 +165,12 @@ function ynCaptureCurrent(devRules) {
     description,
     mode: "jobview",
   };
+  // The facts the page states (the ld+json rung's dates, pay, contract and so
+  // on) ride along under the capture body's own names. A fact no rung states
+  // is not on the job at all, so the server never sees an empty guess.
+  for (const k of YN_FACT_KEYS) {
+    if (merged[k] !== undefined) job[k] = merged[k];
+  }
   // e.g. the built-in PDF viewer, or a blank tab: injection succeeds but there
   // is no readable page. Say so rather than filing an empty job.
   if (!job.title && !job.description) {
@@ -212,6 +221,7 @@ globalThis.ynFirstMatch = ynFirstMatch;
 globalThis.ynAtsDescriptionText = ynAtsDescriptionText;
 globalThis.ynFirstShown = ynFirstShown;
 globalThis.ynAtsPostingJob = ynAtsPostingJob;
+globalThis.YN_FACT_KEYS = YN_FACT_KEYS;
 globalThis.YN_GREETING = YN_GREETING;
 globalThis.ynFirstField = ynFirstField;
 globalThis.YN_SERP_TITLE_RE = YN_SERP_TITLE_RE;

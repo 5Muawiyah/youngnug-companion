@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <title>YoungNug</title>
@@ -8,9 +8,14 @@
       body {
         width: 320px;
       }
+      h1.brand-page {
+        font: inherit;
+        margin: 0;
+      }
     </style>
   </head>
   <body>
+    <main>
     <!-- The site's own lockup (Brand.tsx): icon + wordmark, one JSX-style
          text run so the accessible name is exactly "YoungNug". The dot is
          the live connection light. -->
@@ -23,7 +28,7 @@
         height="26"
       />
       <span class="brand-name">Young<span class="brand-nug">Nug</span></span>
-      <span class="brand-page">Companion</span>
+      <h1 class="brand-page">Companion</h1>
       <span id="dot" class="dot"></span>
     </div>
     <div class="wrap">
@@ -159,6 +164,73 @@
         <div id="confirm-applied" class="fill-report" hidden></div>
       </div>
 
+      <!-- The assessment coach: opens the corner panel on the practice
+           page the student is already looking at (one click, never
+           automatic — see extension/src/ui/assessment_coach). -->
+      <div class="card" id="coach-card">
+        <button
+          id="coach"
+          class="quiet"
+          aria-label="Open the assessment coach for this practice question"
+        >
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 6c2-1.5 5-1.5 8 0 3-1.5 6-1.5 8 0v12c-2-1.5-5-1.5-8 0-3-1.5-6-1.5-8 0V6z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Coach
+        </button>
+      </div>
+
+      <!-- The tracking row + Settings sit on ONE line,
+           as drawn, not the switch then a link on its own line
+           below. The switch stays the master-in-miniature (same
+           row/border/dot/track as the options page's own master,
+           common/tracking_settings.js's SAME storage key; flipping this
+           flips the options master, and vice versa, storage.onChanged).
+           Turning it on here asks for no new permission: per-site host
+           permissions stay requested on the options page. -->
+      <div class="tracking-row-wrap">
+        <button
+          id="tracking-line"
+          class="li-track-switch li-track-switch--mini"
+          type="button"
+          role="switch"
+          aria-checked="false"
+        >
+          <span class="li-track-text">
+            <span class="li-track-state">
+              <span class="li-track-dot" aria-hidden="true"></span>
+              <span id="tracking-line-text">Tracking: off</span>
+            </span>
+          </span>
+          <span class="li-track-toggle" aria-hidden="true">
+            <span class="li-track-knob"></span>
+          </span>
+        </button>
+        <a href="#" id="tracking-settings-link" class="footer-link">Settings</a>
+      </div>
+
+      <!-- The daily read: which sites read their applications page once a
+           day, and each site's last notice (what it changed, with an Undo, or
+           why it was switched off). Filled by read_line.js; hidden until
+           there is something true to show. No fixed words live here. -->
+      <div id="read-block" class="read-block" hidden>
+        <p id="read-line" class="read-line" hidden>
+          <svg class="read-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="read-line-text"></span>
+        </p>
+        <div id="read-notices" class="read-notices" role="status"></div>
+      </div>
+
       <div class="card" id="posting-card" hidden>
         <p class="status-line">Indeed posting</p>
         <select id="posting-listing"></select>
@@ -233,6 +305,8 @@
     </div>
     <!-- api.js first: popup.js paces multi-card captures with its ynJitter -->
     <script src="common/api.js"></script>
+    <script src="common/tracking_settings.js"></script>
+    <script src="common/read_notices.js"></script>
     <script src="common/inject_once.js"></script>
     <!-- The same label-quality gate the fill engine applies to a candidate
          label (common/label_quality.js) — the popup's own report renderer
@@ -243,5 +317,6 @@
          here (capture_click.js) alongside the older per-site dev rules. -->
     <script src="common/own_rules.js"></script>
     <script src="popup.js"></script>
+      </main>
   </body>
 </html>

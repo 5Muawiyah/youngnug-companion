@@ -9,6 +9,7 @@
 // below is unchanged from the single-file version — only the switch it
 // lives in is smaller, so the whole file stays under the 400-line cap.
 import { ynCaptureHostOf, ynRecordLastCapture } from "./capture_record.js";
+import { ynCaptureFacts } from "./capture_facts.js";
 
 async function ynHandleCaptureMessages(msg, sender) {
   switch (msg.type) {
@@ -27,6 +28,10 @@ async function ynHandleCaptureMessages(msg, sender) {
             description: msg.job.description || "",
             location: msg.job.location || "",
             mode,
+            // Every other fact the page stated (dates, pay, contract, the
+            // advert's reference and the rest), each only if the server would
+            // take it as written. A fact no reader found is not sent.
+            ...ynCaptureFacts(msg.job),
           }),
         });
       } catch (e) {

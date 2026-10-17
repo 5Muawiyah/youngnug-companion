@@ -219,6 +219,13 @@ export async function ynFillAnyPage(profile) {
     ynOverlayReport(ats, report, notAttempted, { passiveCaptcha });
   }
 
+  // arm the auto-save-on-Next/leave trigger now that a fill has run on
+  // this page — see autosave.js for what "armed" means and why here. Pairing:
+  // explicitly no job — a generic fill only ran because the popup's own
+  // job matcher already found none of the student's tracked jobs on this
+  // tab, so a later save here must never carry a guessed id.
+  if (typeof ynAutosaveArm === "function") ynAutosaveArm(null);
+
   return {
     ok: true,
     generic: true,

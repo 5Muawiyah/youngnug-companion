@@ -106,7 +106,7 @@ function capture(ctx) {
 
 
 // ------ Indeed's advert pane on a NON-/viewjob path (the production defect) --
-// Real row 136626, production, 2026-08-27: a capture from uk.indeed.com/ filed
+// A production row, 2026-08-27: a capture from uk.indeed.com/ filed
 // title "Welcome, Sam" (the signed-in greeting — the only <h1> on the
 // page), employer "Enterprise MobilityReading RG1 7DS" (two fields with no
 // separator) and url "https://uk.indeed.com/" (no job identity at all, so the
@@ -160,14 +160,14 @@ function capture(ctx) {
 {
   console.log("A greeting <h1> is declined even with no other reader");
   const html =
-    "<h1>Welcome back, Priya</h1>" +
+    "<h1>Welcome back, Alex</h1>" +
     "<main><div class='job-description'>Trainee Quantity Surveyor. " +
     "We are looking for someone to join our Bristol office.</div></main>";
   const { ctx } = makePage(html, "https://careers.example.com/x", CAPTURE_STACK);
   const r = capture(ctx);
   const job = (r && r.job) || {};
   check(
-    !/^Welcome back, Priya$/.test(job.title || ""),
+    !/^Welcome back, Alex$/.test(job.title || ""),
     "a student's own name is not a job title: " + JSON.stringify(job.title),
   );
 }

@@ -282,7 +282,7 @@
     if (/^(no|false)\b/i.test(t) || /\b(no|false)\s*$/i.test(t)) return false;
     return null;
   }
-  function ynCollectUserAnswers() {
+  function ynCollectUserAnswers2() {
     const out = [];
     if (typeof ynHeuristicIntents !== "function") return out;
     let intents = [];
@@ -294,6 +294,9 @@
     const seen = /* @__PURE__ */ new Set();
     for (const i of intents) {
       if (!i || i.skip !== "needs_you" || !i.el) continue;
+      if (typeof ynIsNeverCaptureField === "function" && ynIsNeverCaptureField(i.el, document)) {
+        continue;
+      }
       const spec = YN_SAVABLE_ANSWER_KEYS[i.fieldKey];
       if (!spec || seen.has(i.fieldKey)) continue;
       const type = (i.el.type || "").toLowerCase();
@@ -340,6 +343,9 @@
     const seenFingerprints = /* @__PURE__ */ new Set();
     for (const i of intents) {
       if (!i || i.kind !== "generated_text" || !i.el) continue;
+      if (typeof ynIsNeverCaptureField === "function" && ynIsNeverCaptureField(i.el, document)) {
+        continue;
+      }
       const question = String(i.questionLabel || i.label || "").trim();
       if (!question) continue;
       const raw = String(i.el.value || "").trim();
@@ -973,6 +979,14 @@
       };
       return;
     }
+    const numericJobId = Number(jobId);
+    if (Number.isFinite(numericJobId) && numericJobId > 0) {
+      void ynSendWorker2({
+        type: "ATS_PAGE_SEEN",
+        url: String(location.href).slice(0, 4096),
+        jobId: numericJobId
+      });
+    }
     const ats = typeof ynDetectAts === "function" ? ynDetectAts(document, location.href) : { id: "unknown", name: "an unknown system", confidence: "unknown" };
     const origin = location.origin || "";
     const employer = plan.job && plan.job.employer || plan.employer || origin || "unknown";
@@ -1582,6 +1596,7 @@
         stepKey: stepKey || void 0
       });
     }
+    if (typeof ynAutosaveArm === "function") ynAutosaveArm(jobId);
     return {
       ok: true,
       ats,
@@ -1736,6 +1751,7 @@
     } else {
       ynOverlayReport(ats, report, notAttempted, { passiveCaptcha });
     }
+    if (typeof ynAutosaveArm === "function") ynAutosaveArm(null);
     return {
       ok: true,
       generic: true,
@@ -1752,6 +1768,168 @@
       return "Filled from your profile. Not one of your saved jobs.";
     }
     return `Filled a ${ats.name} form from your profile.`;
+  }
+
+  // extension/src/filler/filler/autosave.js
+  var YN_AUTOSAVE_KEY = "autosaveAnswersOn";
+  var YN_AUTOSAVE_TRIGGER_RE = /^(next|continue|save (and|&) continue|submit|review|apply)\b/i;
+  function ynAutosaveName(el) {
+    if (!el) return "";
+    return (el.getAttribute("aria-label") || (el.textContent || "").replace(/\s+/g, " ").trim() || "").trim();
+  }
+  function ynAutosaveIsTrigger(el) {
+    if (!el) return false;
+    const type = (el.type || "").toLowerCase();
+    const role = el.getAttribute && el.getAttribute("role") || "";
+    const isControl = el.tagName === "BUTTON" || el.tagName === "A" || role === "button" || type === "submit";
+    if (!isControl) return false;
+    return YN_AUTOSAVE_TRIGGER_RE.test(ynAutosaveName(el));
+  }
+  function ynAutosaveClickTarget(target) {
+    let el = target;
+    let hops = 0;
+    while (el && el !== document.body && hops < 8) {
+      if (ynAutosaveIsTrigger(el)) return el;
+      el = el.parentElement;
+      hops += 1;
+    }
+    return null;
+  }
+  function ynAutosaveKey(item) {
+    return item && item.freeText ? "free:" + item.fingerprint : "fact:" + (item && item.section) + "." + (item && item.key);
+  }
+  function ynAutosaveDiff(baseline, current) {
+    const changed = [];
+    for (const item of current) {
+      const key = ynAutosaveKey(item);
+      const before = baseline.get(key);
+      if (before && String(before.value) === String(item.value)) continue;
+      if (item.freeText) {
+        const family = typeof ynQuestionFamily === "function" ? ynQuestionFamily(item.question) : null;
+        const category = typeof ynQuestionCategory === "function" ? ynQuestionCategory(family) : "general";
+        if (typeof YN_NEVER_REUSE_CATEGORIES !== "undefined" && YN_NEVER_REUSE_CATEGORIES.has(category)) {
+          continue;
+        }
+      }
+      changed.push(item);
+    }
+    return changed;
+  }
+  function ynAutosaveSummaryLine(item) {
+    if (item.freeText) return item.question.slice(0, 60);
+    const value = String(item.value);
+    return item.label + ": " + (value.length > 40 ? value.slice(0, 40) + "…" : value);
+  }
+  function ynAutosavePaint(changed, revertItems) {
+    if (typeof ynOverlayClearDismissal === "function") ynOverlayClearDismissal();
+    const body = typeof ynOverlayBox === "function" ? ynOverlayBox() : null;
+    if (!body) return;
+    const wrap = document.createElement("div");
+    wrap.className = "yn-row";
+    wrap.style.flexDirection = "column";
+    wrap.style.alignItems = "flex-start";
+    const head = document.createElement("div");
+    head.className = "yn-row-label";
+    head.textContent = "Saved automatically:";
+    wrap.appendChild(head);
+    for (const item of changed) {
+      const row = document.createElement("div");
+      row.className = "yn-row-value";
+      row.textContent = ynAutosaveSummaryLine(item);
+      wrap.appendChild(row);
+    }
+    if (revertItems.length) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "yn-summary";
+      btn.style.marginTop = "6px";
+      btn.textContent = "Undo";
+      btn.addEventListener("click", async () => {
+        await ynSendWorker2({
+          type: "SAVE_ANSWERS",
+          items: revertItems,
+          host: location.hostname
+        });
+        ynAutosavePaintUndone();
+      });
+      wrap.appendChild(btn);
+    }
+    body.replaceChildren(wrap);
+  }
+  function ynAutosavePaintUndone() {
+    const body = typeof ynOverlayBox === "function" ? ynOverlayBox() : null;
+    if (!body) return;
+    const p = document.createElement("div");
+    p.className = "yn-row-value";
+    p.textContent = "Undone.";
+    body.replaceChildren(p);
+  }
+  async function ynAutosaveTrigger() {
+    if (!globalThis.__ynAutosaveArmed) return;
+    let on = false;
+    try {
+      if (typeof ynTrackingRead === "function") {
+        const tracking = await ynTrackingRead(chrome.storage.local);
+        on = !!(tracking && tracking.autosave);
+      }
+    } catch {
+      on = false;
+    }
+    if (!on) return;
+    if (typeof ynCollectUserAnswers !== "function") return;
+    let current = [];
+    try {
+      current = ynCollectUserAnswers();
+    } catch {
+      return;
+    }
+    const baseline = globalThis.__ynAutosaveBaseline || /* @__PURE__ */ new Map();
+    const changed = ynAutosaveDiff(baseline, current);
+    if (!changed.length) return;
+    const revertItems = [];
+    for (const item of changed) {
+      const before = baseline.get(ynAutosaveKey(item));
+      if (before && before.value !== null && before.value !== void 0) {
+        revertItems.push({ ...item, value: before.value });
+      }
+    }
+    for (const item of changed) baseline.set(ynAutosaveKey(item), { value: item.value });
+    globalThis.__ynAutosaveBaseline = baseline;
+    const pairedJobId = typeof globalThis.__ynAutosavePairedJobId === "number" ? globalThis.__ynAutosavePairedJobId : null;
+    const r = await ynSendWorker2({
+      type: "SAVE_ANSWERS",
+      items: changed,
+      host: location.hostname,
+      jobId: pairedJobId
+    });
+    if (r && r.ok) ynAutosavePaint(changed, revertItems);
+  }
+  function ynAutosaveArm2(jobId) {
+    if (typeof ynCollectUserAnswers !== "function") return;
+    let items = [];
+    try {
+      items = ynCollectUserAnswers();
+    } catch {
+      items = [];
+    }
+    const baseline = /* @__PURE__ */ new Map();
+    for (const item of items) baseline.set(ynAutosaveKey(item), { value: item.value });
+    globalThis.__ynAutosaveBaseline = baseline;
+    globalThis.__ynAutosaveArmed = true;
+    const numericJobId = Number(jobId);
+    globalThis.__ynAutosavePairedJobId = Number.isFinite(numericJobId) && numericJobId > 0 ? numericJobId : null;
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function" && !globalThis.__ynAutosaveBound) {
+      globalThis.__ynAutosaveBound = true;
+      document.addEventListener(
+        "click",
+        (e) => {
+          if (ynAutosaveClickTarget(e.target)) void ynAutosaveTrigger();
+        },
+        true
+        // capturing, never preventDefault — observe only
+      );
+      window.addEventListener("pagehide", () => void ynAutosaveTrigger());
+    }
   }
 
   // extension/src/filler/filler/index.js
@@ -1774,7 +1952,7 @@
   globalThis.ynQuestionFingerprint = ynQuestionFingerprint;
   globalThis.YN_SAVABLE_ANSWER_KEYS = YN_SAVABLE_ANSWER_KEYS;
   globalThis.ynReadBooleanGroupAnswer = ynReadBooleanGroupAnswer;
-  globalThis.ynCollectUserAnswers = ynCollectUserAnswers;
+  globalThis.ynCollectUserAnswers = ynCollectUserAnswers2;
   globalThis.ynSendWorker = ynSendWorker2;
   globalThis.ynResolveCachedSelector = ynResolveCachedSelector;
   globalThis.ynProfileValueForKey = ynProfileValueForKey;
@@ -1796,6 +1974,13 @@
   globalThis.ynGenericDisplayLine = ynGenericDisplayLine;
   globalThis.ynOverlayReport = ynOverlayReport;
   globalThis.ynOverlaySummary = ynOverlaySummary;
+  globalThis.YN_AUTOSAVE_KEY = YN_AUTOSAVE_KEY;
+  globalThis.ynAutosaveKey = ynAutosaveKey;
+  globalThis.ynAutosaveDiff = ynAutosaveDiff;
+  globalThis.ynAutosaveIsTrigger = ynAutosaveIsTrigger;
+  globalThis.ynAutosaveClickTarget = ynAutosaveClickTarget;
+  globalThis.ynAutosaveTrigger = ynAutosaveTrigger;
+  globalThis.ynAutosaveArm = ynAutosaveArm2;
   if (!globalThis.__ynFillerReady) {
     globalThis.__ynFillerReady = true;
     chrome.runtime.onMessage.addListener((msg, _s, send) => {

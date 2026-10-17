@@ -169,9 +169,9 @@ function loadPage(fixtureFile, storage) {
 }
 
 const PROFILE = {
-  contact: { first_name: "Amara", last_name: "Okoye", email: "amara@example.com", phone: "07700 900123" },
+  contact: { first_name: "Jane", last_name: "Doe", email: "jane@example.com", phone: "07700 900123" },
   address: { line1: "1 Example Street", city: "Manchester", postcode: "M1 4BT", country: "United Kingdom" },
-  links: { linkedin: "https://linkedin.com/in/amara-example", github: "https://github.com/amara-example", portfolio: "" },
+  links: { linkedin: "https://linkedin.com/in/jane-example", github: "https://github.com/jane-example", portfolio: "" },
   education: [],
   work: [],
   right_to_work: { uk_rtw: true, needs_sponsorship: false },
@@ -203,13 +203,13 @@ async function planFor(fixtureFile, host, rulesText) {
     const i = own.find((x) => x.fieldKey === "contact.first_name");
     assert(i, "no intent for contact.first_name");
     assert(i.el === win.document.getElementById("pref-name"), "wrong element");
-    assert(i.value === "Amara", "wrong value: " + i.value);
+    assert(i.value === "Jane", "wrong value: " + i.value);
   });
   check("page A: email field resolves to the right element and value", () => {
     const i = own.find((x) => x.fieldKey === "contact.email");
     assert(i, "no intent for contact.email");
     assert(i.el === win.document.getElementById("contact-email-2"), "wrong element");
-    assert(i.value === "amara@example.com", "wrong value: " + i.value);
+    assert(i.value === "jane@example.com", "wrong value: " + i.value);
   });
 }
 
@@ -230,7 +230,7 @@ async function planFor(fixtureFile, host, rulesText) {
   check("page B: github field resolves correctly", () => {
     const i = own.find((x) => x.fieldKey === "links.github");
     assert(i && i.el === win.document.getElementById("code-profile"), "wrong/missing element");
-    assert(i.value === "https://github.com/amara-example", "wrong value: " + i.value);
+    assert(i.value === "https://github.com/jane-example", "wrong value: " + i.value);
   });
 }
 
@@ -322,7 +322,7 @@ async function planFor(fixtureFile, host, rulesText) {
   check("the two legitimate fields WERE written", () => {
     assert(win.document.getElementById("home-town").value === "Manchester", "town not filled");
     assert(
-      win.document.getElementById("li-url").value === "https://linkedin.com/in/amara-example",
+      win.document.getElementById("li-url").value === "https://linkedin.com/in/jane-example",
       "linkedin not filled",
     );
   });

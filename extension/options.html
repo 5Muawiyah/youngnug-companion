@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <title>YoungNug Companion options</title>
@@ -70,14 +70,304 @@
         <ul class="facts" id="shortcuts"></ul>
       </div>
 
+      <!-- the ONE tracking switch. Per-site rows are indented and
+           disabled until the master is on (tracking_ui.js). The last row,
+           saving answers, has its own switch and works with the master off. -->
+      <div class="card" id="tracking-card">
+        <button
+          id="track-master"
+          class="li-track-switch li-track-switch--master"
+          type="button"
+          role="switch"
+          aria-checked="false"
+        >
+          <span class="li-track-text">
+            <span class="li-track-title">Track my applications</span>
+            <span class="li-track-state">
+              <span class="li-track-dot" aria-hidden="true"></span>
+              <span id="track-master-state">Off</span>
+            </span>
+          </span>
+          <span class="li-track-toggle" aria-hidden="true">
+            <span class="li-track-knob"></span>
+          </span>
+        </button>
+        <ul class="tracking-sites">
+          <li>
+            <button
+              id="track-linkedin"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              disabled
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">LinkedIn</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-linkedin-state">Off</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+            <div class="sync-row">
+              <button
+                id="sync-linkedin"
+                class="li-track-switch li-track-switch--sync"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Daily read: LinkedIn"
+                aria-describedby="sync-note"
+                title="Reads your applications page once a day and updates the tracker. Never clicks."
+                disabled
+              >
+                <svg class="sync-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="li-track-toggle" aria-hidden="true">
+                  <span class="li-track-knob"></span>
+                </span>
+              </button>
+            </div>
+            <p id="sync-linkedin-notice" class="sync-notice" role="status" hidden></p>
+          </li>
+          <li>
+            <button
+              id="track-indeed"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              disabled
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">Indeed</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-indeed-state">Off</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+            <div class="sync-row">
+              <button
+                id="sync-indeed"
+                class="li-track-switch li-track-switch--sync"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Daily read: Indeed"
+                aria-describedby="sync-note"
+                title="Reads your applications page once a day and updates the tracker. Never clicks."
+                disabled
+              >
+                <svg class="sync-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="li-track-toggle" aria-hidden="true">
+                  <span class="li-track-knob"></span>
+                </span>
+              </button>
+            </div>
+            <p id="sync-indeed-notice" class="sync-notice" role="status" hidden></p>
+          </li>
+          <li>
+            <button
+              id="track-reed"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              disabled
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">Reed</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-reed-state">Off</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+            <div class="sync-row">
+              <button
+                id="sync-reed"
+                class="li-track-switch li-track-switch--sync"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Daily read: Reed"
+                aria-describedby="sync-note"
+                title="Reads your applications page once a day and updates the tracker. Never clicks."
+                disabled
+              >
+                <svg class="sync-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="li-track-toggle" aria-hidden="true">
+                  <span class="li-track-knob"></span>
+                </span>
+              </button>
+            </div>
+            <p id="sync-reed-notice" class="sync-notice" role="status" hidden></p>
+          </li>
+          <li>
+            <button
+              id="track-civil_service"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              disabled
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">Civil Service Jobs</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-civil_service-state">Off</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+            <div class="sync-row">
+              <button
+                id="sync-civil_service"
+                class="li-track-switch li-track-switch--sync"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Daily read: Civil Service Jobs"
+                aria-describedby="sync-note"
+                title="Reads your applications page once a day and updates the tracker. Never clicks."
+                disabled
+              >
+                <svg class="sync-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="li-track-toggle" aria-hidden="true">
+                  <span class="li-track-knob"></span>
+                </span>
+              </button>
+            </div>
+            <p id="sync-civil_service-notice" class="sync-notice" role="status" hidden></p>
+          </li>
+          <li class="sync-legend" id="sync-note">
+            <svg class="sync-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            <span>Reads your applications page once a day and updates the tracker. Never clicks.</span>
+          </li>
+          <li>
+            <button
+              id="track-gmail"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              disabled
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">Gmail</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-gmail-state">Off</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              id="track-outlook"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              disabled
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">Outlook</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-outlook-state">Off</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              id="track-autosave"
+              class="li-track-switch"
+              type="button"
+              role="switch"
+              aria-checked="true"
+            >
+              <span class="li-track-text">
+                <span class="li-track-title">Save my answers automatically</span>
+                <span class="li-track-state">
+                  <span class="li-track-dot" aria-hidden="true"></span>
+                  <span id="track-autosave-state">On</span>
+                </span>
+              </span>
+              <span class="li-track-toggle" aria-hidden="true">
+                <span class="li-track-knob"></span>
+              </span>
+            </button>
+          </li>
+        </ul>
+        <p
+          class="info-tip"
+          tabindex="0"
+          role="img"
+          aria-label="No switch for an application system's own confirmation page: no reader for one exists yet."
+          title="No switch for an application system's own confirmation page: no reader for one exists yet."
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M12 7.8v.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </p>
+        <p id="track-msg" class="muted" role="status"></p>
+      </div>
+
       <!-- Decision 5: assist mode (the per-site toggle card, its "What it
            does" bullets and "Works offline.") is deleted as a concept
            everywhere. This page is the switch above, the shortcuts, the
            own-rules/user-scripts sections below and the manual-token
            fallback -- nothing else. -->
 
+      <!-- These three sit as rows inside one white
+           card, each summary carrying a chevron (open/closed), not three
+           bare disclosures loose on the page. -->
+      <div class="card advanced-card">
       <details>
-        <summary class="muted">Advanced: account token</summary>
+        <summary class="muted advanced-summary">
+          <svg class="yn-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Advanced: account token
+        </summary>
         <div class="note">If auto-connect fails.</div>
         <label for="token">Account token</label>
         <input id="token" type="password" />
@@ -88,7 +378,12 @@
            syntax. Saved by the SAME Save button as the account token
            below, so there is one place a change here takes effect. -->
       <details id="own-rules-section">
-        <summary class="muted">Own rules</summary>
+        <summary class="muted advanced-summary">
+          <svg class="yn-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Own rules
+        </summary>
         <p class="note">One rule per line.</p>
         <textarea
           id="own-rules-text"
@@ -145,7 +440,12 @@
            it — nothing else renders. When it is on,
            #user-scripts-available shows instead. -->
       <details id="user-scripts-section">
-        <summary class="muted">User scripts</summary>
+        <summary class="muted advanced-summary">
+          <svg class="yn-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          User scripts
+        </summary>
         <p id="user-scripts-unavailable" class="note" hidden></p>
         <button
           id="us-copy-enable-url"
@@ -204,6 +504,7 @@
           </button>
         </div>
       </details>
+      </div>
 
       <p>
         <button
@@ -236,6 +537,8 @@
     </div>
     <!-- api.js first: options.js reads the merged settings via ynSettings -->
     <script src="common/api.js"></script>
+    <script src="common/tracking_settings.js"></script>
+    <script src="common/read_notices.js"></script>
     <script src="common/own_rules.js"></script>
     <script src="common/user_scripts.js"></script>
     <script src="options.js"></script>

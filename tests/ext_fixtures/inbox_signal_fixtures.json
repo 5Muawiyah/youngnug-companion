@@ -1,0 +1,622 @@
+{
+ "signals": [
+  {
+   "signal": "we have received your application",
+   "fires": {
+    "subject": "Application update",
+    "body": "We've received your application for the Operations Analyst role at Example Ltd."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Order update",
+    "body": "We have received your payment and your course booking."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "thank you for applying",
+   "fires": {
+    "subject": "Thanks for applying to Example Ltd",
+    "body": "Thanks for applying. We will review your application and be in touch."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Checkout",
+    "body": "Thanks for applying the discount code at checkout."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "thank you for your interest in",
+   "fires": {
+    "subject": "Example Ltd",
+    "body": "Thank you for your interest in Example Ltd. Your application has been received."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Newsletter",
+    "body": "Thank you for your interest in our talent community newsletter."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "application successfully submitted",
+   "fires": {
+    "subject": "Application submitted",
+    "body": "Your application has been submitted successfully."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Reminder",
+    "body": "Submit your application before the deadline on Friday. Applications received after the closing date will not be considered."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "your application was sent",
+   "fires": {
+    "subject": "Your application",
+    "body": "Your application was sent to Example Ltd."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Parcel",
+    "body": "Your parcel was sent yesterday. Your application form was sent back for corrections."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "application confirmation heading",
+   "fires": {
+    "subject": "Application confirmation",
+    "body": "Details are below."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Booking confirmation",
+    "body": "Booking confirmation for your hotel stay."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "you have applied",
+   "fires": {
+    "subject": "Applied",
+    "body": "You've applied for Junior Analyst at Example Ltd. We will review your application."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Basket",
+    "body": "You have applied a coupon to your basket."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "your application is being reviewed",
+   "fires": {
+    "subject": "Thanks for applying",
+    "body": "Your application is being reviewed."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Settings",
+    "body": "Review your application settings in your account."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "we will be in touch",
+   "fires": {
+    "subject": "Application",
+    "body": "Thank you for your application. We'll be in touch."
+   },
+   "expect": "application_received",
+   "trap": {
+    "subject": "Delivery",
+    "body": "We will be in touch about your delivery."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "invited to complete an assessment",
+   "fires": {
+    "subject": "Assessment",
+    "body": "You have been invited to complete an online numerical reasoning test for Example Ltd."
+   },
+   "expect": "assessment_invite",
+   "trap": {
+    "subject": "Survey",
+    "body": "You are invited to complete your profile and a short customer survey."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "please complete the following assessment",
+   "fires": {
+    "subject": "Next steps",
+    "body": "Please complete the following assessment within 5 days."
+   },
+   "expect": "assessment_invite",
+   "trap": {
+    "subject": "Form",
+    "body": "Please complete the following form to update your address."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "online assessment / test link",
+   "fires": {
+    "subject": "Process",
+    "body": "We use an online numerical test as part of our process."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Status",
+    "body": "Our online shop test environment is down."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "next step is an assessment",
+   "fires": {
+    "subject": "Next stage",
+    "body": "The next step in the process is an online assessment."
+   },
+   "expect": "assessment_invite",
+   "trap": {
+    "subject": "Account",
+    "body": "The next step is to confirm your email address."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "assessment link or login",
+   "fires": {
+    "subject": "Access",
+    "body": "Use the assessment link below to begin."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Offer",
+    "body": "Your test drive link is below."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "assessment deadline",
+   "fires": {
+    "subject": "Reminder",
+    "body": "Please complete the exercise by Friday."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Profile",
+    "body": "Complete your profile by Friday to receive alerts."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "invited to an assessment centre",
+   "fires": {
+    "subject": "Assessment centre",
+    "body": "We would like to invite you to our assessment centre on site."
+   },
+   "expect": "assessment_invite",
+   "trap": {
+    "subject": "Webinar",
+    "body": "Join our assessment centre preparation webinar next week."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "invite you to interview",
+   "fires": {
+    "subject": "Next steps",
+    "body": "We would like to invite you to a first stage interview."
+   },
+   "expect": "interview_invite",
+   "trap": {
+    "subject": "Thanks for applying",
+    "body": "Thank you for applying. If you are shortlisted we will invite you to interview. We will review your application."
+   },
+   "trapExpect": "application_received"
+  },
+  {
+   "signal": "invite you to interview",
+   "fires": {
+    "subject": "Next steps",
+    "body": "Following your application we would like to invite you to interview for the role."
+   },
+   "expect": "interview_invite",
+   "trap": {
+    "subject": "Update",
+    "body": "We are unable to invite you to interview on this occasion."
+   },
+   "trapExpect": "rejection"
+  },
+  {
+   "signal": "scheduled a call with you",
+   "fires": {
+    "subject": "Call",
+    "body": "I have scheduled a call with you on Tuesday to discuss your application and how it fits the role we are recruiting for."
+   },
+   "expect": "interview_invite",
+   "trap": {
+    "subject": "Appointment",
+    "body": "I have scheduled a call with you on Tuesday to discuss your broadband contract."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "your interview is confirmed",
+   "fires": {
+    "subject": "Interview",
+    "body": "Your final interview is confirmed for Tuesday."
+   },
+   "expect": "interview_invite",
+   "trap": {
+    "subject": "Delivery",
+    "body": "Your parcel is confirmed for Tuesday."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "interview confirmation or details",
+   "fires": {
+    "subject": "Interview details",
+    "body": "The details are below."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Careers advice",
+    "body": "Interview tips: how to answer common questions."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "like to speak with you",
+   "fires": {
+    "subject": "Hello",
+    "body": "We'd like to speak with you about your application."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Energy",
+    "body": "We'd like to speak with you about our new energy tariff."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "first or final round interview",
+   "fires": {
+    "subject": "Thanks",
+    "body": "Thanks for attending your first interview."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Careers advice",
+    "body": "Practise for your first interview with our guide."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "start a video interview",
+   "fires": {
+    "subject": "Your interview",
+    "body": "Start your video interview by following the link."
+   },
+   "expect": "interview_invite",
+   "trap": {
+    "subject": "Meeting",
+    "body": "Start your video call with the team."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "offer you the position",
+   "fires": {
+    "subject": "Good news",
+    "body": "We would like to offer you the position of Junior Analyst."
+   },
+   "expect": "offer",
+   "trap": {
+    "subject": "Sale",
+    "body": "We can offer you a discount on your next order."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "offer you the position",
+   "fires": {
+    "subject": "Good news",
+    "body": "We are delighted to offer you the role of Graduate Engineer."
+   },
+   "expect": "offer",
+   "trap": {
+    "subject": "Update",
+    "body": "If successful, we will offer you the position subject to references."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "application was unsuccessful",
+   "fires": {
+    "subject": "Update",
+    "body": "Your application was unsuccessful."
+   },
+   "expect": "rejection",
+   "trap": {
+    "subject": "Security",
+    "body": "Your login was unsuccessful. Please try again."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "not taking your application further",
+   "fires": {
+    "subject": "Update",
+    "body": "We won't be taking your application any further."
+   },
+   "expect": "rejection",
+   "trap": {
+    "subject": "Phone",
+    "body": "We won't be taking your call before 9am."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "unable to offer you",
+   "fires": {
+    "subject": "Update",
+    "body": "We are unable to offer you an interview."
+   },
+   "expect": "rejection",
+   "trap": {
+    "subject": "Delivery",
+    "body": "We are unable to offer you free delivery on this order."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "not shortlisted or selected",
+   "fires": {
+    "subject": "Update",
+    "body": "You have not been shortlisted for this role."
+   },
+   "expect": "rejection",
+   "trap": {
+    "subject": "Prize draw",
+    "body": "You have not been selected for our prize draw."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "progressing with other candidates",
+   "fires": {
+    "subject": "Update",
+    "body": "We have decided to progress with other candidates."
+   },
+   "expect": "rejection",
+   "trap": {
+    "subject": "Projects",
+    "body": "We are progressing with other projects this quarter."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "unfortunately about the application",
+   "fires": {
+    "subject": "Update",
+    "body": "Unfortunately, your application did not meet the criteria."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Delivery",
+    "body": "Unfortunately, your delivery is delayed."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "the vacancy has been filled",
+   "fires": {
+    "subject": "Update",
+    "body": "The position has been filled."
+   },
+   "expect": null,
+   "trap": {
+    "subject": "Event",
+    "body": "Unfortunately the event is full."
+   },
+   "trapExpect": "other"
+  },
+  {
+   "signal": "schedule an interview",
+   "fires": {
+    "subject": "Next steps",
+    "body": "We will schedule an interview with the hiring manager."
+   },
+   "expect": "interview_invite",
+   "trap": {
+    "subject": "Update",
+    "body": "We cannot arrange an interview for this role at the moment."
+   },
+   "trapExpect": "other"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "job board sent confirmation, applied card layout",
+   "subject": "Your application to Junior Analyst at Example Ltd",
+   "body": "Your application was sent to Example Ltd\nJunior Analyst\nExample Ltd · London, England (Hybrid)\nApplied on 12 October\nView your application",
+   "expect": "application_received"
+  },
+  {
+   "name": "job board submitted confirmation",
+   "subject": "Application: Junior Analyst",
+   "body": "Your application has been submitted.\nJunior Analyst\nExample Ltd - London\nWe'll let you know when the employer responds.",
+   "expect": "application_received"
+  },
+  {
+   "name": "application system acknowledgement",
+   "subject": "Thank you for applying to Example Ltd",
+   "body": "Hi Sam,\nThanks for applying for the Junior Analyst role. We have received your application and our team will review it. If your profile matches, we will be in touch about next steps.",
+   "expect": "application_received"
+  },
+  {
+   "name": "short thanks with a wording gap",
+   "subject": "Thanks for applying to Example Ltd",
+   "body": "Thanks for applying. We will review your application and be in touch.",
+   "expect": "application_received"
+  },
+  {
+   "name": "acknowledgement that promises an interview only if shortlisted",
+   "subject": "Your application for Junior Analyst",
+   "body": "Thank you for your application for Junior Analyst. We have received your application and will review it carefully. If you are shortlisted, we will invite you to interview within two weeks.",
+   "expect": "application_received"
+  },
+  {
+   "name": "acknowledgement naming an assessment for shortlisted candidates",
+   "subject": "Application received",
+   "body": "We have received your application. Shortlisted candidates will be invited to complete an online assessment.",
+   "expect": "application_received"
+  },
+  {
+   "name": "acknowledgement that only some are contacted",
+   "subject": "Application received",
+   "body": "We have received your application. Due to the volume of applications we can only contact successful candidates. If you do not hear from us within four weeks, please assume you have been unsuccessful.",
+   "expect": "application_received"
+  },
+  {
+   "name": "acknowledgement that mentions being unsuccessful in the future",
+   "subject": "Application received",
+   "body": "We have received your application. If your application is unsuccessful we will let you know within four weeks.",
+   "expect": "application_received"
+  },
+  {
+   "name": "assessment invitation from a vendor",
+   "subject": "Complete your assessment for Example Ltd",
+   "body": "Hello Sam,\nExample Ltd has invited you to complete an online numerical reasoning test. Please use the link below to begin. You must complete the assessment within 5 days.",
+   "expect": "assessment_invite"
+  },
+  {
+   "name": "next step is a cognitive assessment",
+   "subject": "Your application",
+   "body": "The next step in our process is a cognitive assessment. Please log in with the details below.",
+   "expect": "assessment_invite"
+  },
+  {
+   "name": "acknowledgement that may ask for an assessment if successful",
+   "subject": "Thanks for applying",
+   "body": "Thank you for applying to Example Ltd. We have received your application. If you are successful you will be asked to complete an online assessment.",
+   "expect": "application_received"
+  },
+  {
+   "name": "interview invitation with a date",
+   "subject": "Interview",
+   "body": "Dear Sam,\nWe would like to invite you to an interview for the Junior Analyst role on Tuesday 20 October at 2.30pm.",
+   "expect": "interview_invite"
+  },
+  {
+   "name": "digital interview from a vendor",
+   "subject": "Your digital interview",
+   "body": "You have been invited to complete a digital interview for Example Ltd. Click start to begin.",
+   "expect": "interview_invite"
+  },
+  {
+   "name": "negated interview invitation is a rejection",
+   "subject": "Your application",
+   "body": "We are unable to invite you to interview on this occasion. Thank you for applying.",
+   "expect": "rejection"
+  },
+  {
+   "name": "offer of the position",
+   "subject": "Congratulations",
+   "body": "We are delighted to offer you the position of Junior Analyst at Example Ltd.",
+   "expect": "offer"
+  },
+  {
+   "name": "promotion mentioning an offer",
+   "subject": "Exclusive offer: 20% off career coaching",
+   "body": "Book a career coaching session this week.",
+   "expect": "other"
+  },
+  {
+   "name": "offer only if successful",
+   "subject": "Your application",
+   "body": "If successful, we will offer you the position subject to references.",
+   "expect": "other"
+  },
+  {
+   "name": "rejection with the thanks for applying opener",
+   "subject": "Application update",
+   "body": "Thank you for applying. We regret to inform you that your application has not been successful on this occasion.",
+   "expect": "rejection"
+  },
+  {
+   "name": "rejection with a contraction",
+   "subject": "Your application",
+   "body": "Thanks for applying. Unfortunately we won't be taking your application any further.",
+   "expect": "rejection"
+  },
+  {
+   "name": "rejection for other candidates",
+   "subject": "Your application",
+   "body": "After careful consideration we have decided to progress with other candidates.",
+   "expect": "rejection"
+  },
+  {
+   "name": "profile purge notice",
+   "subject": "Your profile",
+   "body": "Unfortunately, your profile will be purged from our careers site after 12 months of inactivity.",
+   "expect": "other"
+  },
+  {
+   "name": "job alert digest",
+   "subject": "12 new jobs for you in London",
+   "body": "Junior Analyst at Example Ltd. Graduate Programme at Sample plc. Apply now. Manage your job alerts.",
+   "expect": "other"
+  },
+  {
+   "name": "application viewed notice",
+   "subject": "Your application was viewed by Example Ltd",
+   "body": "Example Ltd viewed your application for Junior Analyst.",
+   "expect": "other"
+  },
+  {
+   "name": "interview tips newsletter",
+   "subject": "5 tips to ace your first interview",
+   "body": "Read our guide to preparing for the big day.",
+   "expect": "other"
+  },
+  {
+   "name": "password reset",
+   "subject": "Your password has been reset",
+   "body": "If you did not do this, contact support.",
+   "expect": "other"
+  },
+  {
+   "name": "complete your application reminder",
+   "subject": "Finish your application",
+   "body": "You left something unfinished. Complete your application before the deadline.",
+   "expect": "other"
+  },
+  {
+   "name": "deadline approaching",
+   "subject": "Deadline approaching for Junior Analyst",
+   "body": "Apply by 30 October.",
+   "expect": "other"
+  },
+  {
+   "name": "customer survey",
+   "subject": "Tell us how we did",
+   "body": "We invite you to complete a short survey about your experience.",
+   "expect": "other"
+  },
+  {
+   "name": "withdrawn application",
+   "subject": "Your application",
+   "body": "Your application has been withdrawn as you asked.",
+   "expect": "other"
+  }
+ ]
+}

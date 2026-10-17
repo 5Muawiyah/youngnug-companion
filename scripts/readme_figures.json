@@ -1,0 +1,9 @@
+{
+  "_note": "The numbers behind docs/img/strip-*.png and the README's counts. Refresh at each release: run scripts/render_readme_images.py --check, take tests from a full pytest run, then render again. private_results_page_fixtures is counted in the private platform's own tests (its results-page fixture files, less the one published here) and cannot be derived from this repository.",
+  "version": "0.21.0",
+  "adapters": 18,
+  "job_sites": 13,
+  "projects": 5,
+  "tests": 496,
+  "private_results_page_fixtures": 13
+}

@@ -3,6 +3,38 @@
 // listener.
 import { handle } from "./dispatch.js";
 import { ynRecordLastCapture } from "./capture_record.js";
+import { ynLinkedInReregisterIfOn } from "./msg_linkedin.js";
+import { ynTrackingReregisterSites } from "./msg_tracking.js";
+import { ynReadOnAlarm } from "./read_runner.js";
+import { ynReadReconcileAlarms, ynReadOnStorageChanged } from "./read_alarms.js";
+
+// chrome.scripting.registerContentScripts does not survive a worker
+// restart, so the LinkedIn observer is re-applied from its own stored switch,
+// and then every registry site's content script (and the older Apply-click
+// observer some of them keep) from the tracking settings. The two touch the
+// same registrations, so they run in turn: run together, each could find
+// nothing registered, and the second register would fail on a duplicate id.
+async function ynReregisterTracking() {
+  await ynLinkedInReregisterIfOn();
+  await ynTrackingReregisterSites();
+  // The daily reads' alarms are put back the same way: the browser may drop
+  // them over a restart or an update.
+  try {
+    await ynReadReconcileAlarms();
+  } catch {
+    /* the next change to the settings puts them right */
+  }
+}
+
+// The daily read. Its alarm and the settings that decide whether there is one
+// are listened for here, at the top level, so the browser can wake a sleeping
+// worker for either. Each is guarded: a browser build without the alarms API
+// simply has no daily read to run.
+function ynListen(event, listener) {
+  if (event && typeof event.addListener === "function") event.addListener(listener);
+}
+ynListen(chrome.alarms && chrome.alarms.onAlarm, ynReadOnAlarm);
+ynListen(chrome.storage && chrome.storage.onChanged, ynReadOnStorageChanged);
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log(
@@ -15,6 +47,8 @@ chrome.runtime.onInstalled.addListener(() => {
   // persist chrome.userScripts registrations across a worker restart on
   // its own.
   void ynRegisterAllUserScripts();
+  // The tracking scripts, as the student last left them.
+  void ynReregisterTracking();
 });
 
 // The service worker can be torn down and restarted without a fresh
@@ -22,6 +56,7 @@ chrome.runtime.onInstalled.addListener(() => {
 // is the event that fires for exactly that case, which onInstalled does not.
 chrome.runtime.onStartup?.addListener(() => {
   void ynRegisterAllUserScripts();
+  void ynReregisterTracking();
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

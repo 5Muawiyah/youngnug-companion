@@ -621,6 +621,26 @@
       return true;
     }
   }
+  var YN_GOV_ID_SIGNAL_RE = /national\s*insurance|\bnino\b|\bni\s*number\b|passport\s*(no\.?|number)?|driving\s*licen[cs]e(\s*number)?|driver'?s?\s*licen[cs]e|government[- ]?issued\s*id|\bssn\b|social\s*security\s*number/i;
+  function ynIsNeverCaptureField(el, doc) {
+    if (!el) return false;
+    try {
+      if (ynAdaIsPassword(el)) return true;
+      if ((el.type || "").toLowerCase() === "password") return true;
+      if (ynIsPaymentField(el, doc)) return true;
+      const label = typeof ynAdaLabelOf === "function" ? ynAdaLabelOf(el, doc) : "";
+      let placeholder = "";
+      try {
+        placeholder = String(el.getAttribute("placeholder") || "");
+      } catch {
+        placeholder = "";
+      }
+      const signal = [el.name || "", el.id || "", placeholder, label].join(" ").replace(/\s+/g, " ").trim();
+      return Boolean(signal && YN_GOV_ID_SIGNAL_RE.test(signal));
+    } catch {
+      return true;
+    }
+  }
   var YN_GUARD_SENSITIVE_RE = /gender|\bsex\b|\brace\b|racial|ethnic|disab|veteran|sexual orientation|transgender|non-binary/i;
   var YN_GUARD_TRUTH_RE = /work\s*authori[sz]|authori[sz]ed?\s*to\s*work|eligible\s*to\s*work|right\s*to\s*work|sponsor(ship)?|citizen(ship)?|permanent\s*residen|indefinite\s*leave|visa\s*status/i;
   var YN_GUARD_POLICY_RE = /\bagree\b|\bterms\b|privacy|\bgdpr\b|\bconsent\b|marketing|newsletter|subscribe|\bsms\b|opt.?in|\bauthori[sz]e\b/i;
@@ -1491,6 +1511,8 @@
   globalThis.YN_PAYMENT_AC_RE = YN_PAYMENT_AC_RE;
   globalThis.YN_PAYMENT_SIGNAL_RE = YN_PAYMENT_SIGNAL_RE;
   globalThis.ynIsPaymentField = ynIsPaymentField;
+  globalThis.YN_GOV_ID_SIGNAL_RE = YN_GOV_ID_SIGNAL_RE;
+  globalThis.ynIsNeverCaptureField = ynIsNeverCaptureField;
   globalThis.YN_GUARD_SENSITIVE_RE = YN_GUARD_SENSITIVE_RE;
   globalThis.YN_GUARD_TRUTH_RE = YN_GUARD_TRUTH_RE;
   globalThis.YN_GUARD_POLICY_RE = YN_GUARD_POLICY_RE;

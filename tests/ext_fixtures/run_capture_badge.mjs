@@ -129,6 +129,30 @@ const RECRUITEE_SHOWN = `<form><div><iframe title="Widget containing checkbox fo
   check(r && r.job && r.job.title === "Artworker, Example Books", "the visible job title wins: " + JSON.stringify(r && r.job && r.job.title));
 }
 
+{
+  console.log("7. The detector reads the document it is handed, not only the page it runs in");
+  const ctx = page(ADVERT, "https://example.test/own-page", "A plain advert");
+  const parse = (html) => {
+    ctx.__html = html;
+    return vm.runInContext('new DOMParser().parseFromString(__html, "text/html")', ctx);
+  };
+  ctx.__d = {
+    interstitial: parse("<title>Just a moment...</title><p>Checking your browser</p>"),
+    captcha: parse('<title>Account</title><iframe src="https://www.google.com/recaptcha/api2/bframe"></iframe>'),
+    login: parse('<title>Account</title><form action="/login"><input type="password"></form>'),
+    clean: parse("<title>Applications</title><ul><li>one</li></ul>"),
+  };
+  check(vm.runInContext("ynBlockedReason()", ctx) === "", "with no argument it still reads the page it runs in");
+  check(/interstitial page title/.test(vm.runInContext("ynBlockedReason(__d.interstitial)", ctx)), "a parsed interstitial is named");
+  check(/recaptcha widget/.test(vm.runInContext("ynBlockedReason(__d.captcha)", ctx)), "a parsed captcha frame is named");
+  check(/password form/.test(vm.runInContext("ynBlockedReason(__d.login)", ctx)), "a parsed login form is named");
+  check(vm.runInContext("ynBlocked(__d.captcha)", ctx) === true && vm.runInContext("ynBlocked(__d.clean)", ctx) === false, "ynBlocked follows it");
+  check(vm.runInContext("ynBlockedReason(__d.clean)", ctx) === "", "a clean parsed page is not blocked");
+  const walled = page(ADVERT, "https://example.test/own-wall", "Just a moment...");
+  walled.__clean = vm.runInContext('new DOMParser().parseFromString("<title>Applications</title>", "text/html")', walled);
+  check(vm.runInContext("ynBlockedReason()", walled) !== "" && vm.runInContext("ynBlockedReason(__clean)", walled) === "", "the page's own wall does not colour the copy it is handed");
+}
+
 if (failures) {
   console.log("\ncapture badge FAIL: " + failures);
   process.exit(1);

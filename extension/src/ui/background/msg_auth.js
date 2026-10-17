@@ -2,6 +2,7 @@
 // auto-connect handoff), GET_STATUS (the popup's live connection check).
 // See dispatch.js for how handle() tries each message group in turn.
 import { ynSyncServerSettings } from "./settings_sync.js";
+import { ynInboxClearAppsCache } from "./msg_inbox.js";
 
 async function ynHandleAuthMessages(msg, sender) {
   switch (msg.type) {
@@ -39,6 +40,11 @@ async function ynHandleAuthMessages(msg, sender) {
         // A fresh connection is the moment the user's server-held Companion
         // settings become fetchable — refresh the cache (best-effort).
         void ynSyncServerSettings();
+        // The closest thing this extension has to a sign-out: a fresh
+        // SET_TOKEN may be a DIFFERENT account reconnecting on this device,
+        // so the inbox reader's cached application list must never be
+        // read as if it still belonged to whoever was connected before.
+        void ynInboxClearAppsCache();
         return { ok: true, email: me.email, apiBaseRejected };
       } catch (e) {
         // a failed verify must not leave the bad token OR base persisted

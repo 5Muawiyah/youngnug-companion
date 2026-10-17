@@ -99,6 +99,18 @@ export async function ynFillApplicationSetup(jobId, S) {
     };
     return;
   }
+  // the fill plan just confirmed this page IS jobId (the gate above
+  // only ever passes for a job the student already Approved) — the same
+  // pairing telemetry ATS_PAGE_SEEN already carries for the click-time
+  // resolver, fired here too, fire-and-forget, never blocking the fill.
+  const numericJobId = Number(jobId);
+  if (Number.isFinite(numericJobId) && numericJobId > 0) {
+    void ynSendWorker({
+      type: "ATS_PAGE_SEEN",
+      url: String(location.href).slice(0, 4096),
+      jobId: numericJobId,
+    });
+  }
 
   // 3. Detect ATS
   const ats =

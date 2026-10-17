@@ -2,6 +2,12 @@
   // extension/src/ui/app_bridge/index.js
   (() => {
     const YN_FANOUT_MAX_TABS = 4;
+    const ynAskWorkerToOpenOptions = async () => {
+      try {
+        await chrome.runtime.sendMessage({ type: "OPEN_OPTIONS_PAGE" });
+      } catch {
+      }
+    };
     const announce = async () => {
       let connected = false;
       let email = "";
@@ -16,13 +22,27 @@
         version = chrome.runtime.getManifest().version;
       } catch {
       }
+      let tracking = null;
+      try {
+        const t = await chrome.runtime.sendMessage({ type: "TRACKING_GET" });
+        if (t && t.ok && t.tracking) {
+          tracking = {
+            on: !!t.tracking.on,
+            sites: Object.keys(t.tracking.sites || {}).filter(
+              (s) => t.tracking.sites[s]
+            )
+          };
+        }
+      } catch {
+      }
       window.postMessage(
         {
           type: "YN_EXT_READY",
           version,
           connected,
           email,
-          maxTabs: YN_FANOUT_MAX_TABS
+          maxTabs: YN_FANOUT_MAX_TABS,
+          tracking
         },
         window.location.origin
       );
@@ -34,6 +54,22 @@
       if (!msg || typeof msg !== "object") return;
       if (msg.type === "YN_APP_HELLO") {
         void announce();
+        return;
+      }
+      if (msg.type === "YN_TRACKING_STATE") {
+        void announce();
+        return;
+      }
+      if (msg.type === "YN_OPEN_SETTINGS") {
+        await ynAskWorkerToOpenOptions();
+        return;
+      }
+      if (msg.type === "YN_TRACKING_ONBOARD_ON") {
+        try {
+          await chrome.storage.local.set({ ynTrackingOnboardIntent: true });
+        } catch {
+        }
+        await ynAskWorkerToOpenOptions();
         return;
       }
       if (msg.type === "YN_EXT_CONNECT" && typeof msg.token === "string" && msg.token) {

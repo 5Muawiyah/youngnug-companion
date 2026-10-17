@@ -53,6 +53,15 @@ export function ynHeuristicResolveAndEmit(el, mapResult, ctx) {
       typeof el.maxLength === "number" && el.maxLength > 0
         ? el.maxLength
         : null;
+    // The cleaned label is the question. The raw matching signal deliberately
+    // carries the element's name and id ("Why join us? join_reason q_join") so
+    // the mapper can match on them; that text must never become the question
+    // the composer answers or the saved answer's own heading.
+    const cleanLabel = ynReportableFieldLabel(
+      el,
+      document_,
+      (mappedViaNearby ? nearby : signal) || signal || nearby,
+    );
     intents.push({
       fieldKey: fk,
       el,
@@ -64,16 +73,9 @@ export function ynHeuristicResolveAndEmit(el, mapResult, ctx) {
       // text IS the question the composer must answer — the structured
       // signal is just ids/names that matched nothing.
       questionLabel:
-        ((mappedViaNearby ? nearby : signal) || signal || nearby).slice(
-          0,
-          300,
-        ) || fk,
+        (cleanLabel !== "unlabelled field" ? cleanLabel : nearby || "").slice(0, 300) || fk,
       maxLength: maxLen,
-      label: ynReportableFieldLabel(
-        el,
-        document_,
-        (mappedViaNearby ? nearby : signal) || signal || nearby,
-      ),
+      label: cleanLabel,
     });
     claimed.add(el);
     usedKeys.add(fk);

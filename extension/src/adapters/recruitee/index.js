@@ -179,7 +179,7 @@ function ynRecruiteePlan(plan, doc) {
   // candidate.textingConsent (checkbox, never ticked), candidate.cv,
   // candidate.coverLetterFile, and candidate.openQuestionAnswers.<id>.content
   // / .flag for the per-posting custom questions (33+ on this posting).
-  // Submit-time challenge behaviour is STILL UNVERIFIED, by design: proving
+  // Submit-time challenge behaviour is STILL UNCONFIRMED, by design: proving
   // it one way or the other means submitting the application, which this
   // extension never does. That gap cannot be closed without
   // breaking the never-submit guarantee.
