@@ -16,6 +16,16 @@
   // ask the server for exactly the sites this gesture will open.
   const YN_FANOUT_MAX_TABS = 4;
 
+  // Opening the options page is the worker's to do (OPEN_OPTIONS_PAGE).
+  // Fire and forget: a worker that is asleep or gone leaves nothing to open.
+  const ynAskWorkerToOpenOptions = async () => {
+    try {
+      await chrome.runtime.sendMessage({ type: "OPEN_OPTIONS_PAGE" });
+    } catch {
+      /* extension context gone — nothing to open */
+    }
+  };
+
   // announce presence + LIVE connection state so the app only issues a fresh
   // token when one is actually needed (avoids rotating on every page load)
   const announce = async () => {
@@ -36,6 +46,24 @@
     } catch {
       /* context invalidated — version stays "unknown" */
     }
+    // the Settings page's own tracking state — read through the
+    // worker (TRACKING_GET, msg_tracking.js), never chrome.storage.local
+    // directly, so this static, manifest-pinned content script never needs
+    // a new sibling file. Absent/failed = null, never a guessed state.
+    let tracking = null;
+    try {
+      const t = await chrome.runtime.sendMessage({ type: "TRACKING_GET" });
+      if (t && t.ok && t.tracking) {
+        tracking = {
+          on: !!t.tracking.on,
+          sites: Object.keys(t.tracking.sites || {}).filter(
+            (s) => t.tracking.sites[s],
+          ),
+        };
+      }
+    } catch {
+      // service worker asleep/unreachable: tracking stays null (unknown)
+    }
     window.postMessage(
       {
         type: "YN_EXT_READY",
@@ -43,6 +71,7 @@
         connected,
         email,
         maxTabs: YN_FANOUT_MAX_TABS,
+        tracking,
       },
       window.location.origin,
     );
@@ -55,6 +84,38 @@
     if (!msg || typeof msg !== "object") return;
     if (msg.type === "YN_APP_HELLO") {
       void announce();
+      return;
+    }
+    // the Settings page asks for a FRESH read (e.g. after the student
+    // came back from the options page) rather than waiting for the next
+    // full re-announce — answered the same way, a fresh YN_EXT_READY.
+    if (msg.type === "YN_TRACKING_STATE") {
+      void announce();
+      return;
+    }
+    // "Open Companion settings" on the Settings page. A content script
+    // has no chrome.runtime.openOptionsPage (Chrome gives it only a few
+    // runtime calls; measured undefined here), so the direct call this used
+    // to make opened nothing; the worker opens the page instead
+    // (msg_tracking.js OPEN_OPTIONS_PAGE, which accepts only this bridge on
+    // YoungNug's own hosts).
+    if (msg.type === "YN_OPEN_SETTINGS") {
+      await ynAskWorkerToOpenOptions();
+      return;
+    }
+    // the sign-up onboarding card's "Track my applications
+    // automatically" switch. chrome.permissions.request needs a gesture
+    // INSIDE the options page, which this content script does not have —
+    // so it stores the student's intent (options/tracking_ui.js reads and
+    // consumes it on load) and then asks the worker to open that page.
+    // The intent is written first, so the page finds it when it loads.
+    if (msg.type === "YN_TRACKING_ONBOARD_ON") {
+      try {
+        await chrome.storage.local.set({ ynTrackingOnboardIntent: true });
+      } catch {
+        /* storage unavailable — the options page's own switch still works by hand */
+      }
+      await ynAskWorkerToOpenOptions();
       return;
     }
     if (

@@ -17,6 +17,11 @@ const YN_FILL_SCRIPTS = [
   "common/own_rules.js",
   "common/placeholder.js",
   "common/overlay_box.js",
+  // autosave.js's own on/off gate reads tracking.autosave through this
+  // file's ynTrackingRead, so it loads before the filler (test_assist_pins
+  // reads this bundle's text for the filler's path, so the path is not
+  // written here).
+  "common/tracking_settings.js",
   "content/dom_fill_kit.js",
   "content/aria_driver.js",
   "content/skills_fill.js",

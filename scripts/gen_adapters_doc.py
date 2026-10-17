@@ -53,6 +53,12 @@ def first_sentences(text: str, n: int = 2) -> str:
     return out[:1].upper() + out[1:]
 
 
+def as_prose(text: str) -> str:
+    """The header is a code comment and may use an em-dash; the table is prose, which uses none, so a dash between
+    two clauses is written as a semicolon."""
+    return re.sub(r"\s*—\s*", "; ", text)
+
+
 def readable_host(body: str) -> str:
     """`[^/]*\\.icims\\.com\\/` -> `*.icims.com`; keeps a path the rule requires."""
     s = body.replace("\\/", "/")
@@ -92,7 +98,7 @@ def render() -> tuple[str, int]:
         hosts = rules.get(DETECT_ID.get(aid, aid), [])
         detected = ", ".join(f"`{h}`" for h in hosts) if hosts else "no URL rule yet (the heuristics run alone)"
         side = "employer posting" if aid in EMPLOYER_SIDE else "candidate application"
-        rows.append((aid, detected, side, first_sentences(header(d / "index.js"), 2)))
+        rows.append((aid, detected, side, as_prose(first_sentences(header(d / "index.js"), 2))))
     out = [
         "# The adapters",
         "",

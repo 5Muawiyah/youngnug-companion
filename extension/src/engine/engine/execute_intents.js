@@ -156,7 +156,7 @@ export async function ynExecuteIntents(intents, ctx) {
       }
     }
   } else if (pendingVerify.length) {
-    // No verifier in this page (settle_observer.js not loaded): the writes
+    // No settle watcher in this page (settle_observer.js not loaded): the writes
     // happened and read back at write time, so they are reported on that
     // readback rather than dropped from the report altogether.
     for (const p of pendingVerify) {

@@ -301,7 +301,7 @@ export function ynSplitIntents(allIntents) {
 }
 
 /**
- * Rank 5's seam — the one place either fill path decides what actually
+ * The review seam: the one place either fill path decides what actually
  * gets written, after ynPlanRungs and before ynExecuteIntents ever runs.
  * Exact intents wait for the same Approve as everyone else but are never
  * listed; a guessed field or a draft with nothing to review (both empty)
@@ -344,9 +344,9 @@ export async function ynReviewGate(exactIntents, guessedIntents, drafts, draftEl
       label: "ynShowReviewScreen missing: review_screen.js not loaded?",
     });
   }
-  // Fail open to the pre-rank-5 behaviour (everything written, nothing
-  // skipped) only when the screen itself could not run at all — a missing
-  // file is a bug to fix, not a reason to block every fill silently.
+  // Fail open to writing everything and skipping nothing, but only when the
+  // screen itself could not run at all. A missing file is a bug to fix, not a
+  // reason to block every fill silently.
   if (!decision) decision = { approved: true, skippedFieldKeys: [], edits: {} };
 
   if (decision.approved !== true) {

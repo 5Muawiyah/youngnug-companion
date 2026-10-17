@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>The at a glance strip</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 500 700; src: url(fonts/bricolage-grotesque-500-700-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; src: url(fonts/inter-400-latin.woff2) format("woff2"); }
+:root { --strip: #effbf5; --tile: #ffffff; --edge: #d6f3e6; --num: #0b8160; --label: #4d5e57 }
+:root[data-theme=dark] { --strip: #12261e; --tile: #0f1714; --edge: #22302a; --num: #5ccfa5; --label: #a3b6ad }
+html, body { margin: 0; background: transparent; }
+#art { width: 1280px; }
+</style>
+</head>
+<body>
+<div id="art">
+<div style="width: 100%; aspect-ratio: 1280 / 280; container-type: inline-size; box-sizing: border-box; padding: 2.2cqw; border-radius: 1.2cqw; background: var(--strip); font-family: 'Inter', system-ui, sans-serif">
+<div style="height: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6cqw">
+<div style="box-sizing: border-box; padding: 2cqw 2.2cqw; border-radius: 1cqw; background: var(--tile); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.6cqw">
+<span style="font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 800; font-size: 5.4cqw; line-height: 1; color: var(--num)">{{adapters}}</span>
+<span style="font-size: 1.6cqw; line-height: 1.3; color: var(--label)">adapters for application systems and job boards</span>
+</div>
+<div style="box-sizing: border-box; padding: 2cqw 2.2cqw; border-radius: 1cqw; background: var(--tile); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.6cqw">
+<span style="font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 800; font-size: 5.4cqw; line-height: 1; color: var(--num)">{{job_sites}}</span>
+<span style="font-size: 1.6cqw; line-height: 1.3; color: var(--label)">job sites with a results-page reader</span>
+</div>
+<div style="box-sizing: border-box; padding: 2cqw 2.2cqw; border-radius: 1cqw; background: var(--tile); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.6cqw">
+<span style="font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 800; font-size: 5.4cqw; line-height: 1; color: var(--num)">{{projects}}</span>
+<span style="font-size: 1.6cqw; line-height: 1.3; color: var(--label)">open-source projects adapted, each credited</span>
+</div>
+<div style="box-sizing: border-box; padding: 2cqw 2.2cqw; border-radius: 1cqw; background: var(--tile); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.6cqw">
+<span style="font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 800; font-size: 5.4cqw; line-height: 1; color: var(--num)">{{tests}}</span>
+<span style="font-size: 1.6cqw; line-height: 1.3; color: var(--label)">tests in CI at v{{version}}</span>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

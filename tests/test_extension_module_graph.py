@@ -33,7 +33,26 @@ SRC = REPO / "extension" / "src"
 # The layer table, restated as data so the test can check a folder is
 # actually inside a known layer (a typo'd or forgotten layer folder should
 # fail loudly, not be silently ignored).
-LAYERS = ["common", "kit", "engine", "adapters", "filler", "ui"]
+LAYERS = [
+    "common",
+    "kit",
+    "engine",
+    "adapters",
+    "filler",
+    "ui",
+    "linkedin",
+    "indeed",
+    "reed",
+    "inbox",
+    "sites",
+]
+
+# The one sanctioned crossing: the capture bundle imports the per-site reader
+# files, which each site folder owns. A reader is checked below like any other
+# file (it imports nothing outside its own folder), so this opens no path back
+# out of a site folder, and any other crossing is still refused.
+CAPTURE_HOME = SRC / "ui" / "capture"
+SITE_READERS = frozenset({"sites/indeed/reader.js", "sites/linkedin/reader.js"})
 
 IMPORT_RE = re.compile(
     r"""(?:import\s+(?:[\w${},\s*]+\s+from\s+)?|export\s+[\w${},\s*]+\s+from\s+|import\s*\()\s*['"](\.[^'"]+)['"]"""
@@ -89,8 +108,20 @@ def test_no_import_crosses_a_shipped_files_own_folder():
         for target in _imports_of(f):
             target_home = _folder_of(target)
             if target_home != home:
+                if home == CAPTURE_HOME and target.relative_to(SRC).as_posix() in SITE_READERS:
+                    continue
                 violations.append(f"{f.relative_to(SRC)} -> {target.relative_to(SRC)}")
     assert not violations, "import crosses a shipped file's own source folder: " + "; ".join(violations)
+
+
+def test_each_sanctioned_site_reader_exists_and_stays_inside_its_own_folder():
+    for rel in sorted(SITE_READERS):
+        reader = SRC / rel
+        assert reader.is_file(), f"{rel} is listed as a sanctioned reader but is not there"
+        for target in _imports_of(reader):
+            assert _folder_of(target) == _folder_of(reader), (
+                f"{rel} imports {target.relative_to(SRC)} from outside its own folder"
+            )
 
 
 def test_no_import_cycle_within_one_folder():

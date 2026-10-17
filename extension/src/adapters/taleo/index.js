@@ -26,7 +26,7 @@
 
 /**
  * Taleo plan() — intentionally empty.
- * Research status: architecture verified; application field names UNVERIFIED.
+ * Research status: architecture verified; application field names UNCONFIRMED.
  * Re-verify after a live session with cookies preserved; then claim fields.
  */
 function ynTaleoPlan(/* plan, doc */) {

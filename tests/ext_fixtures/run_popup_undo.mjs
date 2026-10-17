@@ -95,8 +95,8 @@ function loadPopup() {
     },
     commands: { getAll: async () => [] },
   };
-  // Stubs for the two cross-lane helpers popup.js expects on window (lane
-  // P's inject_once.js) — see the file header for why this harness replaces
+  // Stubs for the two helpers popup.js expects on window (inject_once.js
+  // provides them); see the file header for why this harness replaces
   // rather than loads them.
   win.ynInjectOnce = async (tabId, files, sentinel, allFrames) => {
     calls.injectOnce.push({ tabId, files, sentinel, allFrames });

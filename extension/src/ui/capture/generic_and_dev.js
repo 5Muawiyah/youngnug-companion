@@ -152,6 +152,44 @@ function ynDevSelectorJob(rules) {
   return null;
 }
 
+// The optional facts a capture may state beyond the six basics, under the
+// capture body's own names and in the order the server reports them. A rung
+// returns a fact only when its page states it; the merge below keeps the first
+// rung's statement and never invents one for a field no rung states.
+const YN_FACT_KEYS = [
+  "site",
+  "site_job_id",
+  "apply_url",
+  "salary_min",
+  "salary_max",
+  "salary_currency",
+  "salary_period",
+  "salary_text",
+  "contract_type",
+  "working_pattern",
+  "hours_per_week",
+  "remote_mode",
+  "level",
+  "posted_at",
+  "closing_at",
+  "department",
+  "grade",
+  "role_type",
+  "vacancies",
+  "site_reference",
+  "requirements",
+  "benefits",
+  "details",
+];
+
+// A stated fact: not missing, not blank text, not an empty list or object.
+function ynIsStatedFact(v) {
+  if (v === undefined || v === null || v === "") return false;
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === "object") return Object.keys(v).length > 0;
+  return true;
+}
+
 // First non-empty field wins, in rung order — an ld+json title beats a DOM
 // read beats a guess, per field, so one rung's gap never blanks another's hit.
 function ynMergeJob(rungs) {
@@ -161,11 +199,15 @@ function ynMergeJob(rungs) {
     for (const k of ["title", "employer", "description", "location", "salary", "url"]) {
       if (!out[k] && rung[k]) out[k] = rung[k];
     }
+    for (const k of YN_FACT_KEYS) {
+      if (out[k] === undefined && ynIsStatedFact(rung[k])) out[k] = rung[k];
+    }
   }
   return out;
 }
 
 export {
+  YN_FACT_KEYS,
   YN_GREETING,
   ynFirstField,
   YN_SERP_TITLE_RE,

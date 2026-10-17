@@ -17,6 +17,7 @@
   --primary-tint: #effbf5;
   --primary-contrast: #ffffff;
   --primary-deep: #0a4c3a;
+  --primary-line: #9fdcc2;
   --accent: #ff7a59;
   --accent-hover: #e85d3b;
   --success: #0b8160;
@@ -239,6 +240,314 @@ button.quiet:hover {
   border-color: var(--text);
 }
 
+/* ── The tracking switch row, on the options page (site rows +
+   master) and in miniature in the popup ──────────────────────────────
+   Reads three ways at once, per the on-state ruling: a tinted row, the
+   state word (with a dot) in the brand colour, and the track filled right.
+   Off is a plain white row, muted word, empty track — the switch SHAPE is
+   the affordance here (an OS-style toggle never needs its own 3:1 boundary,
+   SC 1.4.11 note in tokens.css), so the resting border can be the quiet
+   --border hairline the ruling calls for. */
+.li-track-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.li-track-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.li-track-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.li-track-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+.li-track-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.li-track-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  flex: none;
+}
+/* The switch graphic itself: a pill track and a knob that slides right
+   when on. Sized 44x26 with a 20px knob on a site row; the master switch
+   (below) scales it to 52x30 with a 24px knob. */
+.li-track-toggle {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  transition: background-color 0.15s ease;
+}
+.li-track-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary-contrast);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease;
+}
+.li-track-switch[aria-checked="true"] {
+  background: var(--primary-tint);
+  border-color: var(--primary-line);
+}
+.li-track-switch[aria-checked="true"] .li-track-state {
+  color: var(--primary);
+}
+.li-track-switch[aria-checked="true"] .li-track-dot {
+  background: var(--primary);
+}
+.li-track-switch[aria-checked="true"] .li-track-toggle {
+  background: var(--primary);
+}
+.li-track-switch[aria-checked="true"] .li-track-knob {
+  transform: translateX(18px);
+}
+.li-track-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The master switch: same row, a size step up (52x30 track, 24px knob,
+   17px name, 8px dot) — the one control every site row hangs off. */
+.li-track-switch--master {
+  padding: 16px;
+  border-width: 2px;
+}
+.li-track-switch--master .li-track-title {
+  font-size: 17px;
+}
+.li-track-switch--master .li-track-state {
+  font-size: 14px;
+}
+.li-track-switch--master .li-track-dot {
+  width: 8px;
+  height: 8px;
+}
+.li-track-switch--master .li-track-toggle {
+  width: 52px;
+  height: 30px;
+}
+.li-track-switch--master .li-track-knob {
+  width: 24px;
+  height: 24px;
+}
+.li-track-switch--master[aria-checked="true"] .li-track-knob {
+  transform: translateX(22px);
+}
+
+/* The popup's miniature: same row/border/dot/track, tighter padding to fit
+   the 320px popup column (flipping this flips the options master). */
+.li-track-switch--mini {
+  padding: 10px 12px;
+  margin: 0;
+}
+
+/* The tracking row and "Settings" on ONE line, in the drawn
+   order ("the tracking row + Settings"), not a link stacked underneath. */
+.tracking-row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.tracking-row-wrap .li-track-switch--mini {
+  flex: 1;
+  min-width: 0;
+}
+.tracking-row-wrap .footer-link {
+  flex: none;
+  margin: 0;
+}
+
+/* the per-site rows under the ONE master tracking switch — indented,
+   plain list (no bullet, this is a set of controls, not a fact list). */
+.tracking-sites {
+  list-style: none;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The daily read: a second, smaller switch under each job site's own, the
+   notice it earns underneath (what the last read changed, with an Undo, or
+   why it was switched off), and the one line that says what it does. The
+   same notice line is drawn in the popup (common/read_notices.js). */
+.tracking-sites > li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tracking-sites > li.sync-legend {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 14px 2px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sync-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.li-track-switch--sync {
+  width: auto;
+  gap: 12px;
+  padding: 6px 10px 6px 12px;
+}
+.sync-ico,
+.read-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}
+.li-track-switch--sync[aria-checked="true"] .sync-ico {
+  color: var(--primary);
+}
+.sync-notice,
+.read-slot {
+  margin: 0;
+}
+.read-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text);
+}
+.read-notice--updated {
+  border-color: var(--primary-line);
+  background: var(--primary-tint);
+}
+.read-notice--stopped {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+.read-notice--done {
+  color: var(--muted);
+}
+.read-notice-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+}
+.read-notice-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.read-notice-title {
+  font-weight: 600;
+}
+.read-notice-undo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+.read-notice-undo .read-notice-ico {
+  margin: 0;
+}
+.read-notice-undo:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.read-notice-undo:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* The popup's block: the daily-read line over the notices. */
+.read-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.read-block[hidden],
+.read-line[hidden] {
+  display: none;
+}
+.read-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.read-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* An icon that carries a sentence as its tooltip, where the words would not
+   earn the room they take. */
+.info-tip {
+  margin: 6px 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  cursor: help;
+}
+.info-tip svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.info-tip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* ── Warnings surface ────────────────────────────────────────────── */
 /* Hidden unless there is something true to say. Amber, never red: red is
    reserved for the stop, and a warning that shouts as loudly as a stop
@@ -333,6 +642,39 @@ a {
   text-align: center;
   margin-top: 8px;
   font-size: 12px;
+}
+
+/* Advanced: account token / Own rules / User scripts as
+   rows inside ONE white card, a chevron per row rather than the browser's
+   own default disclosure triangle. */
+.advanced-card {
+  padding: 0;
+}
+.advanced-card details {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px;
+}
+.advanced-card details:first-child {
+  border-top: 0;
+}
+.advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.advanced-summary::-webkit-details-marker {
+  display: none;
+}
+.yn-chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+details[open] > .advanced-summary .yn-chevron {
+  transform: rotate(90deg);
 }
 
 /* ── Fill report (popup) ─────────────────────────────────────────── */

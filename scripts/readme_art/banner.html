@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>The banner</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 500 700; src: url(fonts/bricolage-grotesque-500-700-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; src: url(fonts/inter-400-latin.woff2) format("woff2"); }
+:root { --bg: #0a4c3a; --edge: #0a4c3a; --disc: rgba(11, 129, 96, 0.42) }
+:root[data-theme=dark] { --bg: #073226; --edge: #1d4a3c; --disc: rgba(11, 129, 96, 0.32) }
+html, body { margin: 0; background: transparent; }
+#art { width: 1280px; }
+</style>
+</head>
+<body>
+<div id="art">
+<div style="width: 100%; aspect-ratio: 1280 / 400; container-type: inline-size; position: relative; overflow: hidden; box-sizing: border-box; border-radius: 1.1cqw; background: var(--bg); border: 1px solid var(--edge); font-family: 'Inter', system-ui, sans-serif; color: #ffffff">
+
+<div style="position: absolute; width: 46cqw; height: 46cqw; border-radius: 50%; right: -9cqw; top: -14cqw; background: var(--disc)"></div>
+<div style="position: absolute; width: 22cqw; height: 22cqw; border-radius: 50%; right: 30cqw; bottom: -13cqw; background: var(--disc)"></div>
+
+<div style="position: absolute; left: 5cqw; top: 0; bottom: 0; width: 52cqw; display: flex; flex-direction: column; justify-content: center; gap: 1.3cqw">
+<img src="../../docs/img/yn-mark.svg" alt="" style="width: 6cqw; height: 6cqw; border-radius: 1.6cqw">
+<div style="font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-weight: 800; font-size: 4.3cqw; line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap">Young<span style="color: #ff8a6b">Nug</span> <span style="font-weight: 600; color: #d6f3e6">Companion</span></div>
+<div style="font-size: 1.8cqw; line-height: 1.35; color: #d6f3e6; max-width: 36cqw">Fills job applications from a student's profile, then stops.</div>
+<div style="display: flex; gap: 0.8cqw; flex-wrap: wrap; margin-top: 0.4cqw">
+<span style="font-size: 1.25cqw; line-height: 1; padding: 0.6cqw 1.1cqw; border-radius: 999px; border: 1px solid rgba(214, 243, 230, 0.45); color: #d6f3e6">Chrome · Manifest V3</span>
+<span style="font-size: 1.25cqw; line-height: 1; padding: 0.6cqw 1.1cqw; border-radius: 999px; border: 1px solid rgba(214, 243, 230, 0.45); color: #d6f3e6">Never submits</span>
+<span style="font-size: 1.25cqw; line-height: 1; padding: 0.6cqw 1.1cqw; border-radius: 999px; border: 1px solid rgba(214, 243, 230, 0.45); color: #d6f3e6">Apache-2.0</span>
+</div>
+</div>
+
+<div style="position: absolute; right: 6cqw; top: 4.4cqw; width: 30cqw; box-sizing: border-box; padding: 1.6cqw 1.8cqw; border-radius: 1.2cqw; background: #ffffff; color: #12211b; box-shadow: 0 0.3cqw 0.9cqw rgba(0, 0, 0, 0.18), 0 1.6cqw 3.2cqw rgba(0, 0, 0, 0.22)">
+<div style="font-weight: 600; font-size: 1.45cqw">Check before filling</div>
+<div style="font-size: 1.1cqw; color: #5c6f67; margin-top: 0.3cqw">Nothing is written until you approve.</div>
+<div style="margin-top: 1.1cqw; border-top: 1px solid #e4ebe6"></div>
+<div style="display: flex; gap: 0.9cqw; align-items: baseline; padding: 0.8cqw 0; border-bottom: 1px solid #e4ebe6"><span style="flex: none; width: 0.6cqw; height: 0.6cqw; border-radius: 50%; background: #8a5a12; transform: translateY(-0.1cqw)"></span><span style="font-size: 1.1cqw; font-weight: 600; width: 7cqw">First name</span><span style="font-size: 1.1cqw; color: #5c6f67">Sam</span></div>
+<div style="display: flex; gap: 0.9cqw; align-items: baseline; padding: 0.8cqw 0; border-bottom: 1px solid #e4ebe6"><span style="flex: none; width: 0.6cqw; height: 0.6cqw; border-radius: 50%; background: #8a5a12; transform: translateY(-0.1cqw)"></span><span style="font-size: 1.1cqw; font-weight: 600; width: 7cqw">Email</span><span style="font-size: 1.1cqw; color: #5c6f67">sam.taylor.demo@example.com</span></div>
+<div style="display: flex; gap: 0.9cqw; align-items: baseline; padding: 0.8cqw 0; border-bottom: 1px solid #e4ebe6"><span style="flex: none; width: 0.6cqw; height: 0.6cqw; border-radius: 50%; background: #8a5a12; transform: translateY(-0.1cqw)"></span><span style="font-size: 1.1cqw; font-weight: 600; width: 7cqw">City</span><span style="font-size: 1.1cqw; color: #5c6f67">Leeds</span></div>
+<div style="display: flex; justify-content: flex-end; gap: 0.8cqw; margin-top: 1.2cqw">
+<span style="width: 2.6cqw; height: 2.6cqw; border-radius: 0.6cqw; border: 1px solid #cbd8d0; display: flex; align-items: center; justify-content: center"><svg style="width: 1.3cqw; height: 1.3cqw" viewBox="0 0 24 24" fill="none" stroke="#5c6f67" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+<span style="width: 2.6cqw; height: 2.6cqw; border-radius: 0.6cqw; background: #0b8160; display: flex; align-items: center; justify-content: center"><svg style="width: 1.4cqw; height: 1.4cqw" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</div>
+</div>
+
+<div style="position: absolute; right: 25cqw; bottom: 3.6cqw; box-sizing: border-box; display: flex; align-items: center; gap: 1.1cqw; padding: 1.1cqw 1.4cqw; border-radius: 1.1cqw; background: #ffffff; color: #12211b; box-shadow: 0 0.3cqw 0.9cqw rgba(0, 0, 0, 0.18), 0 1.4cqw 2.8cqw rgba(0, 0, 0, 0.22)">
+<span style="flex: none; width: 2.8cqw; height: 2.8cqw; border-radius: 50%; background: #effbf5; border: 1px solid #9fdcc2; display: flex; align-items: center; justify-content: center"><svg style="width: 1.5cqw; height: 1.5cqw" viewBox="0 0 24 24" fill="none" stroke="#0b8160" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 0.2cqw"><span style="font-weight: 600; font-size: 1.25cqw">Added to YoungNug</span><span style="font-size: 1.05cqw; color: #5c6f67">Applied · Graduate Data Analyst</span></span>
+<span style="margin-left: 1cqw; font-size: 1.1cqw; font-weight: 600; color: #0b8160">Undo</span>
+</div>
+
+</div>
+</div>
+</body>
+</html>

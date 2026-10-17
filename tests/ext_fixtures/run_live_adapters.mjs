@@ -307,6 +307,33 @@ function keys(intents) {
   check(vm.runInContext("ynSubmitGuard", ctx)(save) === true, "Save is type=submit and refused by shape");
   check(window.__saved === false && window.__submitted === false, "nothing saved or submitted");
 }
+// The checks above use the real guard, so an adapter that never asks it would pass them: the names in its source
+// are what a text pin reads, and a comment satisfies that. Here the guard is a stand-in that records being asked.
+{
+  console.log("Reed adapter asks the never-submit guard about each control it plans (a recording stand-in for the guard)");
+  for (const [page, selector, fieldKey, what] of [
+    ["reed_apply_modal.html", 'textarea[name="coverLetterText"]', "cover_letter_text", "the cover letter box"],
+    ["reed_about_you_modal.html", "#phone", "contact.phone", "the phone field"],
+  ]) {
+    const { window, ctx } = loadPage(page, "https://www.reed.co.uk/jobs/trainee-accounts-assistant/57130702");
+    const doc = window.document;
+    const ad = adapterFor(ctx, "reed");
+    const target = doc.querySelector(selector);
+    const asked = [];
+    let refused = null;
+    window.ynSubmitGuard = (el) => {
+      asked.push(el);
+      return el === refused;
+    };
+    const planned = ad.plan(PLAN, doc);
+    check(target && asked.includes(target), `the guard is asked about ${what} while the adapter plans`);
+    check(planned.some((i) => i.fieldKey === fieldKey && i.el === target), `${what} is planned when the guard lets it through`);
+    refused = target;
+    asked.length = 0;
+    const kept = ad.plan(PLAN, doc);
+    check(asked.includes(target) && !kept.some((i) => i.el === target), `${what} is not planned when the guard refuses it`);
+  }
+}
 
 console.log(failures ? `\n${failures} FAILED` : "\nall live-adapter checks passed");
 process.exit(failures ? 1 : 0);

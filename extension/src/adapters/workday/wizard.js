@@ -5,7 +5,7 @@
 import { ynWdByAutomation, ynWdIsAccountWall } from "./field_helpers.js";
 
 // "current step 1 of 7Create Account/Sign In" / "step 4 of 6Voluntary
-// Disclosures" — CONFIRMED live (Capital One, 2026-09-03; see header).
+// Disclosures" — CONFIRMED on a live page (Capital One, 2026-09-03; see header).
 export const YN_WD_PROGRESS_RE = /(?:current\s+)?step\s+(\d+)\s+of\s+(\d+)\s*(.*)$/i;
 
 /**

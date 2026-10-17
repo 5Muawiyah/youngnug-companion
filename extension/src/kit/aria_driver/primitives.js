@@ -1,7 +1,7 @@
 // content/aria_driver.js, part 1 of 3 — pointer/keyboard primitives, popup
 // and choice-widget recognition, and the typed-fallback helpers every other
 // part of this driver shares. See index.js for the file's full history and
-// what changed from the source it was lifted from.
+// what changed from the source it was adapted from.
 //
 // ynQueryDeep, ynKitGuards and ynBestOptionMatch are NOT declared in this
 // bundle — they are content/dom_fill_kit.js globals, injected into the page

@@ -264,10 +264,10 @@ def test_generic_path_review_screen_approve_fills_guessed_and_exact():
 
 
 def test_all_exact_fixture_never_shows_the_screen():
-    """Rank 5: 'exact-confidence profile facts need not be listed... to keep
-    the screen inside the 80-word chrome budget' — carried one step
-    further, a fill with NOTHING to review skips the screen outright rather
-    than asking for an empty-handed click."""
+    """Exact-confidence profile facts need not be listed, which keeps the
+    screen inside the 80-word chrome budget. Carried one step further, a
+    fill with NOTHING to review skips the screen outright rather than
+    asking for an empty-handed click."""
     profile = dict(_PROFILE)
     result = ext_harness.run_fill_fixture(
         FIXTURES / "generic_conference_registration.html",

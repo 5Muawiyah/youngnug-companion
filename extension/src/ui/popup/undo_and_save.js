@@ -3,6 +3,7 @@
 // the page, shows exactly what would be saved, stores only on explicit OK).
 import { el, activeTab } from "./status.js";
 import { YN_FILL_SCRIPTS } from "./fill_report.js";
+import { ynHostOfTab } from "./capture_click.js";
 
 // Undo: reverts only what the Companion itself wrote on THIS
 // tab — never a value the student typed. window.ynUndoFill
@@ -57,6 +58,7 @@ el("save-answers").addEventListener("click", async () => {
   }
   status.textContent = "Reading your answers on this page…";
   let read;
+  let pairedJobId = null;
   try {
     await ynInjectOnce(tab.id, YN_FILL_SCRIPTS, "ynFillApplication", true);
     // allFrames, matching the Apply path: on an iframe-embedded board the
@@ -64,13 +66,29 @@ el("save-answers").addEventListener("click", async () => {
     // save" on exactly the pages the user had just filled.
     const reads = await chrome.scripting.executeScript({
       target: { tabId: tab.id, allFrames: true },
-      func: () => ynCollectUserAnswers(),
+      func: () => {
+        // a form the Companion only READ (never filled) still arms
+        // auto-save-on-Next/leave — "read" is this exact moment. Pairing: this
+        // read carries whatever job pairing a PRIOR fill on this page
+        // already found (null the first time a fresh page is only read,
+        // never filled) — the popup below still tries a match-url lookup
+        // when this comes back empty.
+        if (typeof ynAutosaveArm === "function") ynAutosaveArm();
+        return {
+          items: typeof ynCollectUserAnswers === "function" ? ynCollectUserAnswers() : [],
+          jobId:
+            typeof globalThis.__ynAutosavePairedJobId === "number"
+              ? globalThis.__ynAutosavePairedJobId
+              : null,
+        };
+      },
     });
-    read = (reads || [])
+    const picked = (reads || [])
       .map((r) => r && r.result)
-      .filter((r) => Array.isArray(r) && r.length)
-      .sort((a, b) => b.length - a.length)[0];
-    read = { result: read || [] };
+      .filter((r) => r && Array.isArray(r.items) && r.items.length)
+      .sort((a, b) => b.items.length - a.items.length)[0];
+    read = { result: (picked && picked.items) || [] };
+    pairedJobId = picked && typeof picked.jobId === "number" ? picked.jobId : null;
   } catch (e) {
     console.warn("[YoungNug] answers read refused:", e);
     status.textContent =
@@ -98,7 +116,41 @@ el("save-answers").addEventListener("click", async () => {
       "\n\nOnly the items above are updated. Nothing else changes.",
   );
   if (!consentOk) return;
-  const r = await chrome.runtime.sendMessage({ type: "SAVE_ANSWERS", items });
+  // no fill has paired this page with a job yet (a read-only Save,
+  // never a fill) — fall back to the same match-url the LIVENESS_CHECK
+  // path already resolves through, so a saved answer on a page that IS one
+  // of the student's own tracked jobs still carries its id. Best-effort:
+  // the save itself must never fail because this lookup did.
+  if (!pairedJobId) {
+    try {
+      const matched = await chrome.runtime.sendMessage({
+        type: "MATCH_URL",
+        url: tab.url || "",
+      });
+      if (matched && matched.ok && matched.jobId) {
+        pairedJobId = matched.jobId;
+        try {
+          await chrome.scripting.executeScript({
+            target: { tabId: tab.id, allFrames: true },
+            func: (id) => {
+              globalThis.__ynAutosavePairedJobId = id;
+            },
+            args: [pairedJobId],
+          });
+        } catch {
+          /* best-effort: a later autosave on this page simply stays unpaired */
+        }
+      }
+    } catch {
+      /* best-effort: this save still carries jobId: null */
+    }
+  }
+  const r = await chrome.runtime.sendMessage({
+    type: "SAVE_ANSWERS",
+    items,
+    host: ynHostOfTab(tab),
+    jobId: pairedJobId,
+  });
   if (r?.ok) {
     const n = r.saved.length;
     const part = (r.failed || []).length

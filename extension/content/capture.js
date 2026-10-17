@@ -37,36 +37,178 @@
     return ynText(clone);
   }
 
-  // extension/src/ui/capture/single_advert_core.js
-  function ynLdJobPosting() {
-    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-      let data;
-      try {
-        data = JSON.parse(s.textContent);
-      } catch (e) {
-        continue;
-      }
-      const nodes = Array.isArray(data) ? data : [data, ...data && data["@graph"] ? data["@graph"] : []];
-      for (const n of nodes) {
-        if (!n || typeof n !== "object") continue;
-        const type = n["@type"];
-        if (type !== "JobPosting" && !(Array.isArray(type) && type.includes("JobPosting"))) continue;
-        return {
-          title: typeof n.title === "string" ? n.title.trim() : "",
-          // hiringOrganization is USUALLY an Organization object ({name: "..."})
-          // but Prospects.ac.uk ships it as a BARE STRING ("Sinara ") on its own
-          // live ld+json, confirmed 2026-09-03 in a signed-out
-          // browser — both forms are real schema.org JobPosting, and a schema-valid page
-          // silently losing its employer to a shape this reader never expected
-          // is exactly the kind of gap this rung exists to close.
-          employer: typeof n.hiringOrganization === "string" ? n.hiringOrganization.trim() : n.hiringOrganization && typeof n.hiringOrganization.name === "string" ? n.hiringOrganization.name.trim() : "",
-          description: ynHtmlToText(n.description),
-          location: ynLdLocationText(n.jobLocation),
-          salary: ynLdSalaryText(n.baseSalary)
-        };
+  // extension/src/ui/capture/ld_facts.js
+  var YN_LD_CONTRACT = {
+    permanent: "permanent",
+    "fixed term": "fixed_term",
+    temporary: "temporary",
+    contract: "contract",
+    contractor: "contract",
+    apprenticeship: "apprenticeship",
+    internship: "internship",
+    intern: "internship",
+    placement: "placement",
+    graduate: "graduate",
+    other: "other"
+  };
+  var YN_LD_PATTERN = {
+    "full time": "full_time",
+    "part time": "part_time",
+    flexible: "flexible",
+    "job share": "job_share",
+    shift: "shift",
+    "term time": "term_time"
+  };
+  var YN_LD_PERIOD = {
+    hour: "hour",
+    hourly: "hour",
+    day: "day",
+    daily: "day",
+    week: "week",
+    weekly: "week",
+    month: "month",
+    monthly: "month",
+    year: "year",
+    yearly: "year",
+    annual: "year",
+    annually: "year",
+    annum: "year"
+  };
+  var YN_LD_MONEY_CEILING = 1e7;
+  var YN_LD_DATE_MAX = 80;
+  var YN_LD_REFERENCE_MAX = 120;
+  var YN_LD_URL_MAX = 2e3;
+  function ynLdHasType(type, name) {
+    return type === name || Array.isArray(type) && type.includes(name);
+  }
+  function ynLdTokens(value) {
+    const out = [];
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (typeof item !== "string") continue;
+      for (const part of item.split(/[,;/|]/)) {
+        const token = part.trim().toLowerCase().replace(/[\s_-]+/g, " ");
+        if (token) out.push(token);
       }
     }
-    return null;
+    return out;
+  }
+  function ynLdPick(tokens, table) {
+    const found = /* @__PURE__ */ new Set();
+    for (const token of tokens) {
+      if (Object.prototype.hasOwnProperty.call(table, token)) found.add(table[token]);
+    }
+    return found.size === 1 ? [...found][0] : "";
+  }
+  function ynLdAmount(value) {
+    let n = value;
+    if (typeof value === "string") {
+      const text = value.trim();
+      if (!/^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/.test(text)) return null;
+      n = Number(text.replace(/,/g, ""));
+    }
+    return typeof n === "number" && Number.isFinite(n) && n > 0 && n <= YN_LD_MONEY_CEILING ? n : null;
+  }
+  function ynLdSalary(baseSalary) {
+    const base = Array.isArray(baseSalary) ? baseSalary.length === 1 ? baseSalary[0] : null : baseSalary;
+    if (!base || typeof base !== "object") return {};
+    const inner = base.value && typeof base.value === "object" && !Array.isArray(base.value) ? base.value : null;
+    const field = (name) => inner && inner[name] !== void 0 ? inner[name] : base[name];
+    const low = ynLdAmount(field("minValue"));
+    const high = ynLdAmount(field("maxValue"));
+    const single = ynLdAmount(inner ? inner.value : base.value);
+    const out = {};
+    if (low !== null && high !== null) {
+      if (low > high) return {};
+      out.salary_min = low;
+      out.salary_max = high;
+    } else if (low !== null) {
+      out.salary_min = low;
+    } else if (high !== null) {
+      out.salary_max = high;
+    } else if (single !== null) {
+      out.salary_min = single;
+      out.salary_max = single;
+    } else {
+      return {};
+    }
+    const unit = typeof field("unitText") === "string" ? field("unitText") : "";
+    const period = ynLdPick(ynLdTokens(unit.trim().replace(/^(?:per|a|an|each)\s+/i, "")), YN_LD_PERIOD);
+    if (period) out.salary_period = period;
+    const currency = typeof base.currency === "string" ? base.currency.trim() : "";
+    if (/^[A-Za-z]{3}$/.test(currency)) out.salary_currency = currency.toUpperCase();
+    return out;
+  }
+  function ynLdDate(value) {
+    const text = typeof value === "string" ? value.trim() : "";
+    return text && text.length <= YN_LD_DATE_MAX ? text : "";
+  }
+  function ynLdReference(identifier) {
+    const one = Array.isArray(identifier) ? identifier.length === 1 ? identifier[0] : null : identifier;
+    let raw = one && typeof one === "object" ? one.value : one;
+    if (typeof raw === "number" && Number.isSafeInteger(raw)) raw = String(raw);
+    if (typeof raw !== "string") return "";
+    raw = raw.trim();
+    return raw && raw.length <= YN_LD_REFERENCE_MAX ? raw : "";
+  }
+  function ynLdApplyUrl(node, baseUrl) {
+    const found = /* @__PURE__ */ new Set();
+    const add = (raw) => {
+      if (typeof raw !== "string") return;
+      const text = raw.trim();
+      if (!text || text.length > YN_LD_URL_MAX || /[{}\s]/.test(text)) return;
+      let url;
+      try {
+        url = new URL(text, baseUrl || void 0);
+      } catch {
+        return;
+      }
+      if (url.protocol !== "http:" && url.protocol !== "https:" || !url.hostname) return;
+      const absolute = /^https?:\/\//i.test(text);
+      if (absolute && !/^https?:\/\/[^/?#]/i.test(text)) return;
+      found.add(absolute ? text : url.href);
+    };
+    for (const action of [].concat(node.potentialAction || [])) {
+      if (!action || typeof action !== "object" || !ynLdHasType(action["@type"], "ApplyAction")) continue;
+      for (const target of [].concat(action.target || [])) {
+        add(typeof target === "string" ? target : target && (target.url || target.urlTemplate));
+      }
+    }
+    for (const contact of [].concat(node.applicationContact || [])) {
+      if (contact && typeof contact === "object") add(contact.url);
+    }
+    return found.size === 1 ? [...found][0] : "";
+  }
+  function ynLdFacts(node, baseUrl) {
+    const out = {};
+    const closing = ynLdDate(node.validThrough);
+    if (closing) out.closing_at = closing;
+    const posted = ynLdDate(node.datePosted);
+    if (posted) out.posted_at = posted;
+    const tokens = ynLdTokens(node.employmentType);
+    const contract = ynLdPick(tokens, YN_LD_CONTRACT);
+    if (contract) out.contract_type = contract;
+    const pattern = ynLdPick(tokens, YN_LD_PATTERN);
+    if (pattern) out.working_pattern = pattern;
+    Object.assign(out, ynLdSalary(node.baseSalary));
+    const reference = ynLdReference(node.identifier);
+    if (reference) out.site_reference = reference;
+    if (ynLdTokens(node.jobLocationType).includes("telecommute")) out.remote_mode = "remote";
+    const apply = ynLdApplyUrl(node, baseUrl);
+    if (apply) out.apply_url = apply;
+    return out;
+  }
+
+  // extension/src/sites/indeed/reader.js
+  function ynReaderText(el) {
+    return el ? el.textContent.trim().replace(/\s+/g, " ") : "";
+  }
+  function ynReaderVisible(el) {
+    if (!el) return "";
+    const t = el.innerText == null ? el.textContent : el.innerText;
+    return (t || "").trim();
+  }
+  function ynReaderTidy(text) {
+    return (text || "").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   }
   function ynIndeedViewJob() {
     if (!/(^|\.)indeed\./.test(location.hostname)) return null;
@@ -74,33 +216,46 @@
     const jk = q.get("jk") || q.get("vjk");
     if (!location.pathname.startsWith("/viewjob") && !jk) return null;
     return {
-      title: ynText(
+      title: ynReaderText(
         document.querySelector(
           'h1.jobsearch-JobInfoHeader-title, [data-testid="jobsearch-JobInfoHeader-title"]'
         )
       ),
-      employer: ynText(
+      employer: ynReaderText(
         document.querySelector('[data-testid="inlineHeader-companyName"], [data-company-name]')
       ),
-      location: ynText(document.querySelector('[data-testid="inlineHeader-companyLocation"]')),
-      description: ynTidyBlock(ynVisibleText(document.querySelector("#jobDescriptionText"))),
-      salary: ynText(document.querySelector("#salaryInfoAndJobType")),
+      location: ynReaderText(document.querySelector('[data-testid="inlineHeader-companyLocation"]')),
+      description: ynReaderTidy(ynReaderVisible(document.querySelector("#jobDescriptionText"))),
+      salary: ynReaderText(document.querySelector("#salaryInfoAndJobType")),
       url: jk ? location.origin + "/viewjob?jk=" + jk : ""
     };
   }
+
+  // extension/src/sites/linkedin/reader.js
+  function ynReaderText2(el) {
+    return el ? el.textContent.trim().replace(/\s+/g, " ") : "";
+  }
+  function ynReaderVisible2(el) {
+    if (!el) return "";
+    const t = el.innerText == null ? el.textContent : el.innerText;
+    return (t || "").trim();
+  }
+  function ynReaderTidy2(text) {
+    return (text || "").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+  }
   function ynAboutTheJobBody() {
     for (const h of document.querySelectorAll("h2")) {
-      if (ynText(h) !== "About the job") continue;
+      if (ynReaderText2(h) !== "About the job") continue;
       let el = h;
-      while (el && el !== document.body && ynVisibleText(el).length <= 600) {
+      while (el && el !== document.body && ynReaderVisible2(el).length <= 600) {
         el = el.parentElement;
       }
-      return el ? ynTidyBlock(ynVisibleText(el)) : "";
+      return el ? ynReaderTidy2(ynReaderVisible2(el)) : "";
     }
     return "";
   }
   function ynLinkedInTertiaryLocation() {
-    const text = document.body ? ynVisibleText(document.body) : "";
+    const text = document.body ? ynReaderVisible2(document.body) : "";
     for (const rawLine of text.split("\n")) {
       const m = rawLine.trim().match(/^(.{2,80}?)\s+·\s+(?:reposted\s+)?\d+\s+\w+\s+ago(?:\s+·|$)/i);
       if (m) return m[1].trim();
@@ -113,7 +268,7 @@
     const parts = (document.title || "").split(" | ");
     return {
       title: (parts[0] || "").trim(),
-      employer: ynText(document.querySelector('a[href*="/company/"]')) || (parts.length >= 3 ? parts[parts.length - 2].trim() : ""),
+      employer: ynReaderText2(document.querySelector('a[href*="/company/"]')) || (parts.length >= 3 ? parts[parts.length - 2].trim() : ""),
       description: ynAboutTheJobBody(),
       location: ynLinkedInTertiaryLocation(),
       url: location.origin + location.pathname
@@ -134,15 +289,15 @@
     const card = document.querySelector('[data-job-id="' + id + '"]');
     if (card) {
       const link = card.querySelector('a[href*="/jobs/view/"]');
-      title = link ? (link.getAttribute("aria-label") || "").replace(/\s+with verification$/i, "").trim() || ynText(link.querySelector("strong")) : "";
-      employer = ynText(card.querySelector(".artdeco-entity-lockup__subtitle"));
-      loc = ynText(card.querySelector(".artdeco-entity-lockup__caption li"));
+      title = link ? (link.getAttribute("aria-label") || "").replace(/\s+with verification$/i, "").trim() || ynReaderText2(link.querySelector("strong")) : "";
+      employer = ynReaderText2(card.querySelector(".artdeco-entity-lockup__subtitle"));
+      loc = ynReaderText2(card.querySelector(".artdeco-entity-lockup__caption li"));
     }
     if (!title) {
       for (const a of document.querySelectorAll(
         'a[href*="/jobs/view/' + id + '"]'
       )) {
-        const t = (a.getAttribute("aria-label") || "").replace(/\s+with verification$/i, "").trim() || ynText(a);
+        const t = (a.getAttribute("aria-label") || "").replace(/\s+with verification$/i, "").trim() || ynReaderText2(a);
         if (t) {
           title = t;
           break;
@@ -157,6 +312,38 @@
       description: body,
       url: location.origin + "/jobs/view/" + id + "/"
     };
+  }
+
+  // extension/src/ui/capture/single_advert_core.js
+  function ynLdJobPosting() {
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      let data;
+      try {
+        data = JSON.parse(s.textContent);
+      } catch (e) {
+        continue;
+      }
+      const nodes = Array.isArray(data) ? data : [data, ...data && data["@graph"] ? data["@graph"] : []];
+      for (const n of nodes) {
+        if (!n || typeof n !== "object") continue;
+        if (!ynLdHasType(n["@type"], "JobPosting")) continue;
+        return {
+          title: typeof n.title === "string" ? n.title.trim() : "",
+          // hiringOrganization is USUALLY an Organization object ({name: "..."})
+          // but Prospects.ac.uk ships it as a BARE STRING ("Sinara ") on its own
+          // live ld+json, seen 2026-09-03 on a signed-out page. Both forms are
+          // real schema.org JobPosting, and a schema-valid page silently losing
+          // its employer to a shape this reader never expected is exactly the
+          // kind of gap this rung exists to close.
+          employer: typeof n.hiringOrganization === "string" ? n.hiringOrganization.trim() : n.hiringOrganization && typeof n.hiringOrganization.name === "string" ? n.hiringOrganization.name.trim() : "",
+          description: ynHtmlToText(n.description),
+          location: ynLdLocationText(n.jobLocation),
+          salary: ynLdSalaryText(n.baseSalary),
+          ...ynLdFacts(n, location.href)
+        };
+      }
+    }
+    return null;
   }
 
   // extension/src/ui/capture/serp_uk_boards.js
@@ -877,12 +1064,46 @@
     }
     return null;
   }
+  var YN_FACT_KEYS = [
+    "site",
+    "site_job_id",
+    "apply_url",
+    "salary_min",
+    "salary_max",
+    "salary_currency",
+    "salary_period",
+    "salary_text",
+    "contract_type",
+    "working_pattern",
+    "hours_per_week",
+    "remote_mode",
+    "level",
+    "posted_at",
+    "closing_at",
+    "department",
+    "grade",
+    "role_type",
+    "vacancies",
+    "site_reference",
+    "requirements",
+    "benefits",
+    "details"
+  ];
+  function ynIsStatedFact(v) {
+    if (v === void 0 || v === null || v === "") return false;
+    if (Array.isArray(v)) return v.length > 0;
+    if (typeof v === "object") return Object.keys(v).length > 0;
+    return true;
+  }
   function ynMergeJob(rungs) {
     const out = {};
     for (const rung of rungs) {
       if (!rung) continue;
       for (const k of ["title", "employer", "description", "location", "salary", "url"]) {
         if (!out[k] && rung[k]) out[k] = rung[k];
+      }
+      for (const k of YN_FACT_KEYS) {
+        if (out[k] === void 0 && ynIsStatedFact(rung[k])) out[k] = rung[k];
       }
     }
     return out;
@@ -942,6 +1163,9 @@
       description,
       mode: "jobview"
     };
+    for (const k of YN_FACT_KEYS) {
+      if (merged[k] !== void 0) job[k] = merged[k];
+    }
     if (!job.title && !job.description) {
       return {
         ok: false,
@@ -984,6 +1208,7 @@
   globalThis.ynAtsDescriptionText = ynAtsDescriptionText;
   globalThis.ynFirstShown = ynFirstShown;
   globalThis.ynAtsPostingJob = ynAtsPostingJob;
+  globalThis.YN_FACT_KEYS = YN_FACT_KEYS;
   globalThis.YN_GREETING = YN_GREETING;
   globalThis.ynFirstField = ynFirstField;
   globalThis.YN_SERP_TITLE_RE = YN_SERP_TITLE_RE;

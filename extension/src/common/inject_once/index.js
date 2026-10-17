@@ -66,6 +66,22 @@ const YN_CAPTURE_FILES = [
   "content/capture.js",
 ];
 
+/** The assessment coach's click-time stack, in order — read the page's
+ * assessment state, classify a question deterministically, paint the
+ * panel/checklist/stop through the one shared overlay, and (only when the
+ * page allows it) call the model fallback. Named here so
+ * src/ui/popup/coach_click.js and any future caller inject identically;
+ * common/yn_theme.js's real shipped path is confirmed against
+ * YN_FILL_SCRIPTS above rather than assumed. */
+const YN_COACH_FILES = [
+  "common/api.js",
+  "common/yn_theme.js",
+  "common/challenge_detect.js",
+  "common/assessment_classify.js",
+  "common/overlay_box.js",
+  "content/assessment_coach.js",
+];
+
 /** The live-check stack + the two hosts it is allowlisted
  * for (the only two `common/liveness_markers.js` has a phrase list for).
  * Named here so `popup.js` (popup-open) and `background.js` (the Capture
@@ -101,6 +117,7 @@ async function ynPingLiveness(tabId, url) {
 // restored onto globalThis exactly as the single-file version exposed it, so any other injected file can still call it as a
 // bare global, unchanged.
 globalThis.ynInjectOnce = ynInjectOnce;
+globalThis.YN_COACH_FILES = YN_COACH_FILES;
 globalThis.YN_CAPTURE_FILES = YN_CAPTURE_FILES;
 globalThis.YN_LIVENESS_HOSTS = YN_LIVENESS_HOSTS;
 globalThis.YN_LIVENESS_FILES = YN_LIVENESS_FILES;

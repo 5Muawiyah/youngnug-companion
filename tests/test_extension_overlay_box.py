@@ -48,8 +48,14 @@ def test_coverage_pin_via_node():
 def test_box_css_text_defined_exactly_once_in_src():
     """The box's chrome cssText literal used to be defined three times
     (report_state.js, assist/panel.js, ui/posting_filler/index.js), each
-    quietly diverging. Now there is exactly one definition, in box.js."""
-    needle = "all:initial;position:fixed;right:16px;z-index:2147483647"
+    quietly diverging. Now there is exactly one definition, in box.js.
+
+    The corner offset moved from the literal 16px to a named constant
+    (YN_OVERLAY_EDGE, 20px, plus a layout probe that can push it further),
+    so the housing string is no longer one unbroken literal ending in a
+    fixed pixel value -- the needle is the prefix that survives that
+    change and still appears nowhere else."""
+    needle = "all:initial;position:fixed;right:"
     hits = []
     for path in SRC.rglob("*.js"):
         text = path.read_text(encoding="utf-8")
@@ -92,18 +98,32 @@ def test_shadow_root_is_closed_mode():
 
 
 def test_close_button_is_a_real_button_with_aria_label_and_no_text():
+    """The close button's opening tag is still one unbroken string literal
+    (asserted exactly as before); its CONTENT moved from a bare '✕'
+    character to a drawn glyph held in its own constant and referenced by
+    name, so the old "[^<]*" capture (which expected the icon to be
+    literal text between the tags) now captures JS source instead of
+    rendered markup. Reading what is actually between the tags: every
+    identifier there must resolve to a `const NAME = "<svg...` definition
+    in this same file -- a real drawn icon -- and nothing else may appear,
+    which is a STRICTER icon-only check than a bare no-letters scan (a
+    smuggled text label would fail to resolve to any such constant)."""
     src = BOX.read_text(encoding="utf-8")
-    m = re.search(r'<button[^>]*class="yn-close"[^>]*>([^<]*)</button>', src)
-    assert m, "no <button class=\"yn-close\"> found in box.js"
-    tag = m.group(0)
-    assert 'type="button"' in tag
-    assert 'aria-label="Close"' in tag
-    # Icon only: the visible text between the tags must not be a word like
-    # "Close" — density policy's seven icon-only controls carry no label.
-    visible_text = m.group(1).strip()
-    assert visible_text and not re.search(r"[A-Za-z]{2,}", visible_text), (
-        f"close button carries a text label, not just an icon: {visible_text!r}"
+    m = re.search(
+        r'<button\s+type="button"\s+class="yn-close"\s+aria-label="Close">', src
     )
+    assert m, "no <button type=\"button\" class=\"yn-close\" aria-label=\"Close\"> literal found"
+    close_lit_idx = src.index('"</button>"', m.end())
+    between = src[m.end():close_lit_idx]
+    identifiers = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", between))
+    assert identifiers, f"close button's content is empty: {between!r}"
+    for name in identifiers:
+        defn = re.search(rf"const\s+{re.escape(name)}\s*=\s*(['\"])(<svg\b)", src)
+        assert defn, (
+            f"close button's content references {name!r}, which is not a "
+            "defined icon constant starting with an <svg> glyph — a "
+            "smuggled text label, not an icon"
+        )
 
 
 def test_escape_key_closes_the_box():

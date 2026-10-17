@@ -39,9 +39,9 @@ async function ynTtWaitForForm(doc) {
  * Consent checkboxes reported as skip:"eeo" (never auto-check).
  * Resume: Dropzone mount #upload_resume_field (no native file input on first
  * paint) → engine drop path + confirm-before-green. The attach POINT
- * (#upload_resume_field's nested input[type=file]) is CONFIRMED live
+ * (#upload_resume_field's nested input[type=file]) is CONFIRMED on a live page
  * 2026-09-03 (Moto, see the comment beside confirmSelector below); the
- * post-attach CONFIRM chrome stays UNVERIFIED by design (never attaching a
+ * post-attach CONFIRM chrome stays UNCONFIRMED by design (never attaching a
  * real file during a read-only check); emerald only on visible filename
  * chrome.
  */
@@ -167,7 +167,7 @@ async function ynTeamtailorPlan(plan, doc) {
         // data-controller="forms--inputs--upload" wrapper div, and it does
         // contain a nested input#candidate_resume_remote_url.dz-hidden-input
         // (found by dropHost.querySelector('input[type=file]') above,
-        // exactly as this code already assumed). What stays UNVERIFIED is
+        // exactly as this code already assumed). What stays UNCONFIRMED is
         // only the CONFIRM-AFTER-ATTACH chrome below: that check never
         // attached a real file (the extension never writes during a
         // read-only observation), so ynFileAttachVisibleOk seeing a real

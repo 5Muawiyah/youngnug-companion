@@ -21,5 +21,6 @@ const YN_THEME = {
   radiusSm: "12px", // --radius-sm
   shadowPop: "0 2px 4px rgba(18, 33, 27, 0.05), 0 8px 24px rgba(18, 33, 27, 0.1)", // --shadow-pop
   fontUi: "\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", // --font-ui
+  fontDisplay: "\"Bricolage Grotesque\", \"Inter\", system-ui, sans-serif", // --font-display
 };
 /* END GENERATED */

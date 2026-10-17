@@ -223,6 +223,12 @@ export async function ynFillApplicationFinish(jobId, S) {
     });
   }
 
+  // arm the auto-save-on-Next/leave trigger — see autosave.js. Pairing: this
+  // page is now paired with jobId (a fill plan fetched with a real job id
+  // is what got this far at all), so the trigger's own SAVE_ANSWERS carries
+  // it too.
+  if (typeof ynAutosaveArm === "function") ynAutosaveArm(jobId);
+
   return {
     ok: true,
     ats,

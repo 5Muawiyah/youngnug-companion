@@ -148,6 +148,14 @@ export function ynCollectUserAnswers() {
   const seen = new Set();
   for (const i of intents) {
     if (!i || i.skip !== "needs_you" || !i.el) continue;
+    // a password/payment/government-ID field is never even READ for
+    // reuse, under either save path.
+    if (
+      typeof ynIsNeverCaptureField === "function" &&
+      ynIsNeverCaptureField(i.el, document)
+    ) {
+      continue;
+    }
     const spec = YN_SAVABLE_ANSWER_KEYS[i.fieldKey];
     if (!spec || seen.has(i.fieldKey)) continue;
     const type = (i.el.type || "").toLowerCase();
@@ -218,6 +226,12 @@ export function ynCollectUserAnswers() {
   const seenFingerprints = new Set();
   for (const i of intents) {
     if (!i || i.kind !== "generated_text" || !i.el) continue;
+    if (
+      typeof ynIsNeverCaptureField === "function" &&
+      ynIsNeverCaptureField(i.el, document)
+    ) {
+      continue;
+    }
     const question = String(i.questionLabel || i.label || "").trim();
     if (!question) continue;
     const raw = String(i.el.value || "").trim();

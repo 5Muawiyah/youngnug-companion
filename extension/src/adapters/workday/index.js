@@ -16,7 +16,7 @@
 // "createAccountSubmitButton", password + verifyPassword fields) that
 // ynWdIsAccountWall already detects; the check stopped there, never created
 // an account, so My Information / My Experience / Voluntary Disclosures /
-// Review (steps 2-7) remain UNVERIFIED — the automation-ids seeded below for
+// Review (steps 2-7) remain UNCONFIRMED — the automation-ids seeded below for
 // those stay convention, not confirmed. (Also observed, informational only:
 // a honeypot input data-automation-id="beecatcher" name="website" on the
 // sign-in form — generic honeypot detection is heuristics'/engine's guard,

@@ -35,6 +35,14 @@
     "common/challenge_detect.js",
     "content/capture.js"
   ];
+  var YN_COACH_FILES = [
+    "common/api.js",
+    "common/yn_theme.js",
+    "common/challenge_detect.js",
+    "common/assessment_classify.js",
+    "common/overlay_box.js",
+    "content/assessment_coach.js"
+  ];
   var YN_LIVENESS_HOSTS = /^https:\/\/(uk\.indeed\.com|www\.indeed\.com|www\.linkedin\.com)\//i;
   var YN_LIVENESS_FILES = [
     "common/api.js",
@@ -54,6 +62,7 @@
     }
   }
   globalThis.ynInjectOnce = ynInjectOnce;
+  globalThis.YN_COACH_FILES = YN_COACH_FILES;
   globalThis.YN_CAPTURE_FILES = YN_CAPTURE_FILES;
   globalThis.YN_LIVENESS_HOSTS = YN_LIVENESS_HOSTS;
   globalThis.YN_LIVENESS_FILES = YN_LIVENESS_FILES;

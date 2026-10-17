@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>The how it works diagram</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 500 700; src: url(fonts/bricolage-grotesque-500-700-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; src: url(fonts/inter-400-latin.woff2) format("woff2"); }
+:root { --ground: #f5f8f5; --edge: #e4ebe6; --zone: #cbd8d0; --card: #ffffff; --text: #12211b; --muted: #5c6f67; --mine: #effbf5; --green: #0b8160; --line: #5c6f67 }
+:root[data-theme=dark] { --ground: #0b1210; --edge: #22302a; --zone: #3a4c44; --card: #0f1714; --text: #e3ece7; --muted: #a3b6ad; --mine: #12261e; --green: #5ccfa5; --line: #a3b6ad }
+html, body { margin: 0; background: transparent; }
+#art { width: 1280px; }
+</style>
+</head>
+<body>
+<div id="art">
+<div style="width: 100%; aspect-ratio: 2 / 1; container-type: inline-size; position: relative; overflow: hidden; box-sizing: border-box; border-radius: 1.2cqw; background: var(--ground); border: 1px solid var(--edge); font-family: 'Inter', system-ui, sans-serif; color: var(--text)">
+
+<div style="position: absolute; left: 3cqw; top: 3cqw; width: 28cqw; height: 41cqw; box-sizing: border-box; border: 1.5px dashed var(--zone); border-radius: 1.4cqw"></div>
+<div style="position: absolute; left: 36cqw; top: 3cqw; width: 28cqw; height: 41cqw; box-sizing: border-box; border: 1.5px dashed var(--zone); border-radius: 1.4cqw"></div>
+<div style="position: absolute; left: 69cqw; top: 3cqw; width: 28cqw; height: 41cqw; box-sizing: border-box; border: 1.5px dashed var(--zone); border-radius: 1.4cqw"></div>
+<span style="position: absolute; left: 4.4cqw; top: 4.2cqw; font-size: 1.3cqw; font-weight: 600; color: var(--muted)">In Chrome</span>
+<span style="position: absolute; left: 37.4cqw; top: 4.2cqw; font-size: 1.3cqw; font-weight: 600; color: var(--muted)">In the tab you are on</span>
+<span style="position: absolute; left: 70.4cqw; top: 4.2cqw; font-size: 1.3cqw; font-weight: 600; color: var(--muted)">Outside the browser</span>
+
+<div style="position: absolute; left: 6cqw; top: 9cqw; width: 22cqw; height: 9cqw; box-sizing: border-box; padding: 1.2cqw 1.4cqw; border-radius: 1cqw; background: var(--card); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.4cqw">
+<span style="font-weight: 600; font-size: 1.5cqw">Popup and options</span>
+<span style="font-size: 1.1cqw; color: var(--muted)">Save job, Fill form, the stop switch</span>
+</div>
+<div style="position: absolute; left: 6cqw; top: 30cqw; width: 22cqw; height: 11cqw; box-sizing: border-box; padding: 1.2cqw 1.4cqw; border-radius: 1cqw; background: var(--card); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.4cqw">
+<span style="font-weight: 600; font-size: 1.5cqw">Service worker</span>
+<span style="font-size: 1.1cqw; color: var(--muted)">Holds the account token; the only part that talks to the server</span>
+</div>
+
+<div style="position: absolute; left: 39cqw; top: 9cqw; width: 22cqw; height: 8cqw; box-sizing: border-box; padding: 1.1cqw 1.4cqw; border-radius: 1cqw; background: var(--card); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.4cqw">
+<span style="font-weight: 600; font-size: 1.5cqw">Page scripts</span>
+<span style="font-size: 1.1cqw; color: var(--muted)">Injected only on your click</span>
+</div>
+<div style="position: absolute; left: 39cqw; top: 21cqw; width: 22cqw; height: 8cqw; box-sizing: border-box; padding: 1.1cqw 1.4cqw; border-radius: 1cqw; background: var(--card); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.4cqw">
+<span style="font-weight: 600; font-size: 1.5cqw">Review screen</span>
+<span style="font-size: 1.1cqw; color: var(--muted)">Every uncertain write, one row each</span>
+</div>
+<div style="position: absolute; left: 39cqw; top: 33cqw; width: 22cqw; height: 9cqw; box-sizing: border-box; padding: 1.1cqw 1.4cqw; border-radius: 1cqw; background: var(--mine); border: 1.5px solid var(--green); display: flex; flex-direction: column; justify-content: center; gap: 0.4cqw">
+<span style="display: flex; align-items: center; gap: 0.6cqw; font-weight: 600; font-size: 1.5cqw"><svg style="width: 1.6cqw; height: 1.6cqw" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path></svg>One writer</span>
+<span style="font-size: 1.1cqw; color: var(--muted)">Every write passes its guards: no submit, no password, no payment</span>
+</div>
+
+<div style="position: absolute; left: 72cqw; top: 17cqw; width: 22cqw; height: 15cqw; box-sizing: border-box; padding: 1.4cqw 1.6cqw; border-radius: 1cqw; background: var(--card); border: 1px solid var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 0.6cqw">
+<img src="../../docs/img/yn-mark.svg" alt="" style="width: 3.2cqw; height: 3.2cqw; border-radius: 0.8cqw">
+<span style="font-weight: 600; font-size: 1.5cqw">YoungNug server</span>
+<span style="font-size: 1.1cqw; color: var(--muted)">Your profile, the applications you approved, the tracker</span>
+</div>
+
+<div style="position: absolute; left: 28cqw; top: 13.4cqw; width: 10.2cqw; height: 0.22cqw; background: var(--line)"></div>
+<svg style="position: absolute; left: 37.6cqw; top: 12.6cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l8 7-8 7"></path></svg>
+<span style="position: absolute; left: 28.8cqw; top: 9.6cqw; display: flex; align-items: center; gap: 0.4cqw; font-size: 1.05cqw; font-weight: 600; padding: 0.35cqw 0.8cqw; border-radius: 999px; background: #0b8160; color: #ffffff">Your click</span>
+
+<div style="position: absolute; left: 49.9cqw; top: 17cqw; width: 0.22cqw; height: 3.4cqw; background: var(--line)"></div>
+<svg style="position: absolute; left: 49.1cqw; top: 19.3cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l7 8 7-8"></path></svg>
+
+<div style="position: absolute; left: 49.9cqw; top: 29cqw; width: 0.22cqw; height: 3.4cqw; background: var(--line)"></div>
+<svg style="position: absolute; left: 49.1cqw; top: 31.3cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l7 8 7-8"></path></svg>
+<span style="position: absolute; left: 51.6cqw; top: 29.7cqw; font-size: 1.05cqw; font-weight: 600; padding: 0.35cqw 0.8cqw; border-radius: 999px; background: #0b8160; color: #ffffff">Your click: Approve</span>
+
+<div style="position: absolute; left: 28.6cqw; top: 36.6cqw; width: 9.8cqw; height: 0.22cqw; background: var(--line)"></div>
+<svg style="position: absolute; left: 27.9cqw; top: 35.8cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5l-8 7 8 7"></path></svg>
+<svg style="position: absolute; left: 37.4cqw; top: 35.8cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l8 7-8 7"></path></svg>
+<span style="position: absolute; left: 29.6cqw; top: 33.8cqw; font-size: 1.05cqw; color: var(--muted)">messages</span>
+
+<div style="position: absolute; left: 16.9cqw; top: 41cqw; width: 0.22cqw; height: 5.5cqw; background: var(--line)"></div>
+<div style="position: absolute; left: 16.9cqw; top: 46.3cqw; width: 66.2cqw; height: 0.22cqw; background: var(--line)"></div>
+<div style="position: absolute; left: 82.9cqw; top: 32.4cqw; width: 0.22cqw; height: 14.1cqw; background: var(--line)"></div>
+<svg style="position: absolute; left: 16.1cqw; top: 40.4cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l7-8 7 8"></path></svg>
+<svg style="position: absolute; left: 82.1cqw; top: 31.8cqw; width: 1.8cqw; height: 1.8cqw" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l7-8 7 8"></path></svg>
+<span style="position: absolute; left: 42cqw; top: 45.2cqw; font-size: 1.05cqw; padding: 0 0.8cqw; background: var(--ground); color: var(--muted)">HTTPS, with a scoped token</span>
+
+</div>
+</div>
+</body>
+</html>

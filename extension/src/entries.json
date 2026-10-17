@@ -6,6 +6,18 @@
   "common/api.js": {
     "entry": "src/common/api/index.js"
   },
+  "common/assessment_classify.js": {
+    "entry": "src/common/assessment_classify/index.js",
+    "node_exports": [
+      "YN_ASSESSMENT_FAMILIES",
+      "YN_ASSESSMENT_THRESHOLD",
+      "ynAssessmentSignals",
+      "ynAssessmentClassify",
+      "ynAssessmentReadQuestion",
+      "ynAssessmentClassifyText",
+      "ynAssessmentFallbackAllowed"
+    ]
+  },
   "common/challenge_detect.js": {
     "entry": "src/common/challenge_detect/index.js"
   },
@@ -26,6 +38,27 @@
   },
   "common/user_scripts.js": {
     "entry": "src/common/user_scripts/index.js"
+  },
+  "common/tracking_settings.js": {
+    "entry": "src/common/tracking_settings/index.js",
+    "node_exports": [
+      "YN_TRACKING_KEY",
+      "YN_TRACKING_SITES",
+      "YN_TRACKING_SYNC_SITES",
+      "YN_TRACKING_SITE_LABELS",
+      "ynTrackingDefaults",
+      "ynTrackingMigrateFromOldKeys",
+      "ynTrackingSanitize",
+      "ynTrackingSiteOn",
+      "ynTrackingSyncOn",
+      "ynTrackingRead",
+      "ynTrackingWrite",
+      "ynTrackingReadSiteOn",
+      "ynTrackingReadSyncOn",
+      "ynTrackingOnChange",
+      "ynTrackingSummaryLine",
+      "ynTrackingDailyReadLine"
+    ]
   },
   "common/placeholder.js": {
     "entry": "src/common/placeholder/index.js",
@@ -141,6 +174,15 @@
   "content/heuristics.js": {
     "entry": "src/engine/heuristics/index.js"
   },
+  "content/linkedin_apply_observer.js": {
+    "entry": "src/linkedin/apply_observer/index.js"
+  },
+  "content/indeed_apply_observer.js": {
+    "entry": "src/indeed/apply_observer/index.js"
+  },
+  "content/reed_apply_observer.js": {
+    "entry": "src/reed/apply_observer/index.js"
+  },
   "content/linkedin_profile.js": {
     "entry": "src/ui/linkedin_profile/index.js"
   },
@@ -191,5 +233,109 @@
   },
   "popup.js": {
     "entry": "src/ui/popup/index.js"
+  },
+  "content/assessment_coach.js": {
+    "entry": "src/ui/assessment_coach/index.js"
+  },
+  "inbox/common.js": {
+    "entry": "src/inbox/common/index.js",
+    "node_exports": [
+      "ynInboxRegistrableDomain",
+      "ynInboxSameRegistrableDomain",
+      "ynInboxDomainOf"
+    ]
+  },
+  "inbox/sender_rule.js": {
+    "entry": "src/inbox/sender_rule/index.js",
+    "node_exports": [
+      "YN_INBOX_PLATFORM_DOMAINS",
+      "ynInboxIsPlatformSender",
+      "ynInboxVerifiedSender"
+    ]
+  },
+  "inbox/classify.js": {
+    "entry": "src/inbox/classify/index.js",
+    "node_exports": [
+      "YN_INBOX_CLASSES",
+      "YN_INBOX_THRESHOLD",
+      "ynInboxSignals",
+      "ynInboxClassify"
+    ]
+  },
+  "inbox/gmail_reader.js": {
+    "entry": "src/inbox/gmail_reader/index.js",
+    "node_exports": [
+      "ynGmailOpenMessageNode",
+      "ynGmailHasWarningBanner",
+      "ynGmailReadSender",
+      "ynGmailReadSubjectAndBody"
+    ]
+  },
+  "inbox/outlook_reader.js": {
+    "entry": "src/inbox/outlook_reader/index.js",
+    "node_exports": [
+      "YN_OUTLOOK_STRUCTURE_UNVERIFIED",
+      "ynOutlookReadOpenMessage"
+    ]
+  },
+  "inbox/overlay.js": {
+    "entry": "src/inbox/overlay/index.js"
+  },
+  "inbox/gmail_entry.js": {
+    "entry": "src/inbox/gmail_entry/index.js"
+  },
+  "common/site_registry.js": {
+    "entry": "src/sites/index.js",
+    "node_exports": [
+      "YN_SITES",
+      "ynSiteById",
+      "ynSiteMethod",
+      "ynMatchesPattern",
+      "ynSiteForUrl",
+      "ynSiteForJobUrl",
+      "YN_READ_TAB_HASH",
+      "ynSiteSamePage"
+    ]
+  },
+  "common/site_wire.js": {
+    "entry": "src/common/site_wire/index.js",
+    "node_exports": [
+      "ynSiteStart",
+      "ynWireSamePage",
+      "ynWireMethod"
+    ]
+  },
+  "common/read_notices.js": {
+    "entry": "src/common/read_notices/index.js",
+    "node_exports": [
+      "YN_READ_NOTICE_KEY",
+      "ynReadNoticeForSite",
+      "ynReadNoticeUndoSend",
+      "ynReadNoticeBuild",
+      "ynReadNoticesRender",
+      "ynReadNoticesFetch",
+      "ynReadNoticesMarkSeen"
+    ]
+  },
+  "common/site_read.js": {
+    "entry": "src/common/site_read/index.js",
+    "node_exports": [
+      "ynSiteReadPage"
+    ]
+  },
+  "content/sites/linkedin.js": {
+    "entry": "src/sites/linkedin/content.js"
+  },
+  "content/sites/indeed.js": {
+    "entry": "src/sites/indeed/content.js"
+  },
+  "content/sites/reed.js": {
+    "entry": "src/sites/reed/content.js"
+  },
+  "content/sites/civil_service.js": {
+    "entry": "src/sites/civil_service/content.js"
+  },
+  "offscreen/parse.js": {
+    "entry": "src/ui/offscreen_parse/index.js"
   }
 }

@@ -72,6 +72,15 @@ import {
 import { ynFillApplication } from "./fill_application.js";
 import { ynFillAnyPage, ynGenericDisplayLine } from "./fill_any_page.js";
 import { ynOverlayReport, ynOverlaySummary } from "./overlay_report.js";
+import {
+  YN_AUTOSAVE_KEY,
+  ynAutosaveKey,
+  ynAutosaveDiff,
+  ynAutosaveIsTrigger,
+  ynAutosaveClickTarget,
+  ynAutosaveTrigger,
+  ynAutosaveArm,
+} from "./autosave.js";
 
 // Every name that was top-level in the single-file version, assigned onto
 // globalThis so a later-injected file can still call it as a bare name —
@@ -117,6 +126,13 @@ globalThis.ynFillAnyPage = ynFillAnyPage;
 globalThis.ynGenericDisplayLine = ynGenericDisplayLine;
 globalThis.ynOverlayReport = ynOverlayReport;
 globalThis.ynOverlaySummary = ynOverlaySummary;
+globalThis.YN_AUTOSAVE_KEY = YN_AUTOSAVE_KEY;
+globalThis.ynAutosaveKey = ynAutosaveKey;
+globalThis.ynAutosaveDiff = ynAutosaveDiff;
+globalThis.ynAutosaveIsTrigger = ynAutosaveIsTrigger;
+globalThis.ynAutosaveClickTarget = ynAutosaveClickTarget;
+globalThis.ynAutosaveTrigger = ynAutosaveTrigger;
+globalThis.ynAutosaveArm = ynAutosaveArm;
 
 // Guard against double registration when popup re-injects the fill stack
 // on unknown-ATS pages (activeTab injection). Same guard, same listener,

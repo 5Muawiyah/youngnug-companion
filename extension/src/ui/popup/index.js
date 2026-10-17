@@ -21,6 +21,7 @@
 // extension/src/index.js for why that is safe.
 import { el, activeTab, connectionHint, ynPaintKill, ynPaintContext, ynPaintWarning, refreshStatus } from "./status.js";
 import { announceCapture, ynHostOfTab } from "./capture_click.js";
+import { ynCoachStatusLine } from "./coach_click.js";
 import { YN_FILL_SCRIPTS, ynRenderFillReport, escapeHtml } from "./fill_report.js";
 import { ynRenderConfirmStrip, ynIndeedKeyOf, ynMatchJobByIndeedKey, ynMatchJobToTab, ynPickFrameResult } from "./match_and_confirm.js";
 import { ynGenericFill } from "./generic_fill.js";
@@ -40,8 +41,12 @@ import {
   ynLoadDevRules,
   setupDevSection,
 } from "./dev_selectors.js";
+import { setupTrackingLine } from "./tracking_line.js";
+import { setupReadLine } from "./read_line.js";
 
 void refreshStatus();
+void setupTrackingLine();
+void setupReadLine();
 void setupDevSection();
 void setupLinkedInImport();
 void setupGitHubImport();
@@ -61,6 +66,7 @@ globalThis.ynPaintWarning = ynPaintWarning;
 globalThis.refreshStatus = refreshStatus;
 globalThis.announceCapture = announceCapture;
 globalThis.ynHostOfTab = ynHostOfTab;
+globalThis.ynCoachStatusLine = ynCoachStatusLine;
 globalThis.YN_FILL_SCRIPTS = YN_FILL_SCRIPTS;
 globalThis.ynRenderFillReport = ynRenderFillReport;
 globalThis.escapeHtml = escapeHtml;
@@ -91,3 +97,5 @@ globalThis.ynValidSelector = ynValidSelector;
 globalThis.ynRenderDevRules = ynRenderDevRules;
 globalThis.ynLoadDevRules = ynLoadDevRules;
 globalThis.setupDevSection = setupDevSection;
+globalThis.setupTrackingLine = setupTrackingLine;
+globalThis.setupReadLine = setupReadLine;

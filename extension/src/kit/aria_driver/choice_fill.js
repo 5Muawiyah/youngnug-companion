@@ -1,6 +1,6 @@
 // content/aria_driver.js, part 3 of 3 — non-native radio/checkbox/switch
 // choice groups. See index.js for the file's full history and what changed
-// from the source it was lifted from.
+// from the source it was adapted from.
 //
 // ynKitGuards is a content/dom_fill_kit.js global, referenced here exactly
 // as the original file referenced it: a bare name resolved at runtime,

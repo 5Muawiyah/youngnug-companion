@@ -4,7 +4,7 @@
 // shipped file's honeypot.js; ynGroupLegend is a content/heuristics.js
 // global, referenced here as a bare name exactly as the single-file
 // version did. See index.js for the file's full history.
-import { ynAdaLabelOf } from "./honeypot.js";
+import { ynAdaIsPassword, ynAdaLabelOf } from "./honeypot.js";
 // ─── Submit refusal (the extension NEVER submits, NEVER posts) ──────────────
 // true = REFUSE. Every programmatic click the engine performs must pass here.
 // Two term families, one guard:
@@ -74,6 +74,44 @@ export function ynIsPaymentField(el, doc) {
     return Boolean(signal && YN_PAYMENT_SIGNAL_RE.test(signal));
   } catch {
     // probe failure → treat as payment (safe direction = never write)
+    return true;
+  }
+}
+
+// ─── never-CAPTURE fields (password / payment / government ID) ─────────
+// "Save to YoungNug" (answer_cache.js's ynCollectUserAnswers, both the
+// explicit Save button and the auto-save-on-Next/leave path) must never
+// even READ one of these — not stored, not shown to the student in a "here
+// is what would be saved" preview, refused before either code path can
+// reach it. Password is covered by ynAdaIsPassword already; payment by
+// ynIsPaymentField above; this adds the third: a government-ID field
+// (National Insurance, passport, driving licence number).
+export const YN_GOV_ID_SIGNAL_RE =
+  /national\s*insurance|\bnino\b|\bni\s*number\b|passport\s*(no\.?|number)?|driving\s*licen[cs]e(\s*number)?|driver'?s?\s*licen[cs]e|government[- ]?issued\s*id|\bssn\b|social\s*security\s*number/i;
+
+/** True when el must never be captured for reuse, under either save path:
+ * a password field, a payment field (ynIsPaymentField), or one whose
+ * visible identity names a government ID. */
+export function ynIsNeverCaptureField(el, doc) {
+  if (!el) return false;
+  try {
+    if (ynAdaIsPassword(el)) return true;
+    if ((el.type || "").toLowerCase() === "password") return true;
+    if (ynIsPaymentField(el, doc)) return true;
+    const label = typeof ynAdaLabelOf === "function" ? ynAdaLabelOf(el, doc) : "";
+    let placeholder = "";
+    try {
+      placeholder = String(el.getAttribute("placeholder") || "");
+    } catch {
+      placeholder = "";
+    }
+    const signal = [el.name || "", el.id || "", placeholder, label]
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return Boolean(signal && YN_GOV_ID_SIGNAL_RE.test(signal));
+  } catch {
+    // probe failure -> treat as never-capture (safe direction = never read)
     return true;
   }
 }

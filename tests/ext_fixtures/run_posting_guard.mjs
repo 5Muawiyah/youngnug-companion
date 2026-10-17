@@ -184,7 +184,7 @@ function loadStack(doc, href) {
 async function main() {
   const fails = [];
 
-  // ── a bare context just for the guards/classifiers ──────────────────────
+  // ── a bare context just for the guards and classifiers ──────────────────────
   const g = loadStack(makeDoc([], []));
 
   // --- 1. ynSubmitGuard: every posting terminal refused --------------------

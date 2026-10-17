@@ -1080,6 +1080,11 @@
       if (liveKind !== "textarea" && liveKind !== "text") return;
       if (usedKeys.has(fk)) return;
       const maxLen = typeof el.maxLength === "number" && el.maxLength > 0 ? el.maxLength : null;
+      const cleanLabel = ynReportableFieldLabel(
+        el,
+        document_,
+        (mappedViaNearby ? nearby : signal) || signal || nearby
+      );
       intents.push({
         fieldKey: fk,
         el,
@@ -1090,16 +1095,9 @@
         // When the NEARBY rung identified this field, the nearby
         // text IS the question the composer must answer — the structured
         // signal is just ids/names that matched nothing.
-        questionLabel: ((mappedViaNearby ? nearby : signal) || signal || nearby).slice(
-          0,
-          300
-        ) || fk,
+        questionLabel: (cleanLabel !== "unlabelled field" ? cleanLabel : nearby || "").slice(0, 300) || fk,
         maxLength: maxLen,
-        label: ynReportableFieldLabel(
-          el,
-          document_,
-          (mappedViaNearby ? nearby : signal) || signal || nearby
-        )
+        label: cleanLabel
       });
       claimed.add(el);
       usedKeys.add(fk);

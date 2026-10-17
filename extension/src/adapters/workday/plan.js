@@ -151,7 +151,7 @@ export async function ynWorkdayPlan(plan, doc) {
   return intents;
 }
 
-// ── Repeated work-experience rows (convention, UNVERIFIED — see header: the
+// ── Repeated work-experience rows (convention, UNCONFIRMED — see header: the
 // live check stopped at the account wall, one step before My Experience
 // renders). Field names are the public convention's seed list
 // (jobTitle/companyName/currentlyWorkHere/roleDescription/startDate-.../

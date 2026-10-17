@@ -1,10 +1,11 @@
 // background.js — the save/click-tracking message group: SAVE_ANSWERS (the
 // confirmed profile-facts + answer-bank save), APPLY_CLICK (the single
 // pending slot for the user's own apply click), ATS_PAGE_SEEN (the
-// direct-link resolver's pairing decision). See dispatch.js for how
+// direct-link resolver's pairing decision, and — the pairing telemetry
+// a fill plan already carries a job id for). See dispatch.js for how
 // handle() tries each message group in turn.
 import { ynMergeSaveAnswers } from "./profile_fill_shape.js";
-import { ynResolveDecision } from "./resolve.js";
+import { ynResolveDecision, ynSanitizeResolveUrl } from "./resolve.js";
 
 async function ynHandleSaveMessages(msg, sender) {
   switch (msg.type) {
@@ -49,6 +50,15 @@ async function ynHandleSaveMessages(msg, sender) {
         }
       }
 
+      // the job this page is PAIRED with, when it is one — a fill plan
+      // fetched with a real job id (ynAutosaveArm(jobId) in fa_finish.js),
+      // or the explicit Save button's own match-url resolution
+      // (undo_and_save.js). A generic fill (no job, no match) carries no
+      // jobId at all, and that must file as null, never a guess.
+      const pairedJobId = Number(msg.jobId);
+      const jobId =
+        Number.isFinite(pairedJobId) && pairedJobId > 0 ? pairedJobId : null;
+
       const savedBank = [];
       for (const item of freeTextItems) {
         const question = String((item && item.question) || "").trim();
@@ -61,6 +71,17 @@ async function ynHandleSaveMessages(msg, sender) {
               question,
               control_type: item.controlType || "text",
               text,
+              // which site this save happened on. msg.host is the
+              // caller's own location.hostname (both the explicit "Save to
+              // YoungNug" button and the auto-save-on-Next/leave path send
+              // it); absent on an older client, which the server treats as
+              // "no host" rather than a guess.
+              last_saved_host:
+                typeof msg.host === "string" ? msg.host.slice(0, 120) : undefined,
+              // the tracked job this answer was typed against, so the
+              // server can record the snapshot against that application —
+              // this file only ever sends the id it was given.
+              job_id: jobId,
             }),
           });
           savedBank.push(item.fieldKey || item.fingerprint || question);
@@ -104,6 +125,36 @@ async function ynHandleSaveMessages(msg, sender) {
       return { ok: true };
     }
     case "ATS_PAGE_SEEN": {
+      // a SECOND, stronger pairing signal shares this one message type —
+      // fa_setup.js sends msg.jobId, fire-and-forget, the moment its OWN
+      // fill-plan fetch already confirmed this page is job jobId (the
+      // student's own prior Approve is what makes GET_FILL_PLAN succeed,
+      // a stronger claim than the click-lineage guard below, which is why
+      // this branch skips it outright). Recorded through the SAME
+      // resolved:<jobId> dedupe cache and the same direct-link POST the
+      // click-time resolver below already uses — never a second mechanism.
+      const pairedJobId = Number(msg.jobId);
+      if (Number.isFinite(pairedJobId) && pairedJobId > 0) {
+        const sanitized = ynSanitizeResolveUrl(msg.url);
+        if (!sanitized) return { ok: true, action: "ignore" };
+        const resolvedKey = "resolved:" + pairedJobId;
+        const cached = await chrome.storage.local.get({ [resolvedKey]: null });
+        if (cached[resolvedKey] && cached[resolvedKey].url === sanitized) {
+          return { ok: true, action: "dedupe" };
+        }
+        try {
+          await ynApi("/api/jobs/" + pairedJobId + "/direct-link", {
+            method: "POST",
+            body: JSON.stringify({ url: sanitized }),
+          });
+          await chrome.storage.local.set({
+            [resolvedKey]: { url: sanitized, savedAt: Date.now() },
+          });
+          return { ok: true, action: "post", jobId: pairedJobId };
+        } catch (e) {
+          return { ok: false, action: "retry", error: String(e) };
+        }
+      }
       // Content script on an ATS host saw a load. Pair with
       // pending_resolve only when fresh + unambiguous; never invent a link.
       // The ATS tab's openerTabId (the tab that opened it) must match the app

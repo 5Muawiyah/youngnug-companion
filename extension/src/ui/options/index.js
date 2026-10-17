@@ -16,6 +16,7 @@
 // codebase currently calls into options.js from outside its own page.
 import { setupOwnRulesSection, ynSaveOwnRules } from "./own_rules_ui.js";
 import { setupUserScriptsSection } from "./user_scripts_ui.js";
+import { setupTrackingSection } from "./tracking_ui.js";
 
 /** Paint the stop control. role="switch" + aria-checked IS the state — the
  * CSS reads the same attribute, so there is one source of truth. */
@@ -126,6 +127,7 @@ async function loadShortcuts() {
 
 load();
 void loadShortcuts();
+void setupTrackingSection();
 setupOwnRulesSection();
 setupUserScriptsSection();
 
